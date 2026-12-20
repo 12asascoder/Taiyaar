@@ -1,0 +1,21 @@
+{
+ "n": 157,
+ "speakers": 40,
+ "data": "LibriSpeech dev-clean, read speech, studio audio",
+ "correlation": 0.7112805724339116,
+ "correlation_ci95": [
+  0.49589838702632577,
+  0.8174899413405009
+ ],
+ "mean_estimate_per_counted_syllable": 1.0468853327701966,
+ "by_sex": {
+  "F": 1.0356605937433645,
+  "M": 1.0582539787076293
+ },
+ "counted_syllables_per_speaking_second": {
+  "mean": 5.3626701427527586
+ },
+ "estimate": {
+  "mean": 5.4758727919016446
+ }
+}

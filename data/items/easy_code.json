@@ -1,0 +1,125 @@
+{
+ "_note": "D-ITEMS-EASY: 20 easy items with tests, written in this project by the engineering assistant (Claude) for EVALUATION ONLY. Never used for training or fine-tuning (rule 2). Synthetic content, not candidate data.",
+ "items": [
+  {
+   "id": "add",
+   "prompt": "def add(a, b):\n    \"\"\"Return the sum of a and b.\"\"\"\n",
+   "reference": "    return a + b\n",
+   "tests": "assert add(2, 3) == 5\nassert add(-1, 1) == 0"
+  },
+  {
+   "id": "is_even",
+   "prompt": "def is_even(n):\n    \"\"\"Return True if n is even.\"\"\"\n",
+   "reference": "    return n % 2 == 0\n",
+   "tests": "assert is_even(4)\nassert not is_even(3)"
+  },
+  {
+   "id": "square",
+   "prompt": "def square(x):\n    \"\"\"Return x squared.\"\"\"\n",
+   "reference": "    return x * x\n",
+   "tests": "assert square(3) == 9\nassert square(-2) == 4"
+  },
+  {
+   "id": "maximum",
+   "prompt": "def maximum(items):\n    \"\"\"Return the largest element of a non-empty list.\"\"\"\n",
+   "reference": "    return max(items)\n",
+   "tests": "assert maximum([1, 5, 2]) == 5"
+  },
+  {
+   "id": "reverse_string",
+   "prompt": "def reverse_string(s):\n    \"\"\"Return s reversed.\"\"\"\n",
+   "reference": "    return s[::-1]\n",
+   "tests": "assert reverse_string('abc') == 'cba'"
+  },
+  {
+   "id": "count_vowels",
+   "prompt": "def count_vowels(s):\n    \"\"\"Return the number of vowels (aeiou) in s.\"\"\"\n",
+   "reference": "    return sum(c in 'aeiou' for c in s.lower())\n",
+   "tests": "assert count_vowels('hello') == 2\nassert count_vowels('xyz') == 0"
+  },
+  {
+   "id": "first",
+   "prompt": "def first(items, default=None):\n    \"\"\"Return the first element of items, or default if empty.\"\"\"\n",
+   "reference": "    return items[0] if items else default\n",
+   "tests": "assert first([3, 4]) == 3\nassert first([], 7) == 7"
+  },
+  {
+   "id": "total",
+   "prompt": "def total(numbers):\n    \"\"\"Return the sum of a list of numbers.\"\"\"\n",
+   "reference": "    return sum(numbers)\n",
+   "tests": "assert total([1, 2, 3]) == 6\nassert total([]) == 0"
+  },
+  {
+   "id": "is_empty",
+   "prompt": "def is_empty(items):\n    \"\"\"Return True if items has no elements.\"\"\"\n",
+   "reference": "    return len(items) == 0\n",
+   "tests": "assert is_empty([])\nassert not is_empty([1])"
+  },
+  {
+   "id": "to_upper",
+   "prompt": "def to_upper(s):\n    \"\"\"Return s in upper case.\"\"\"\n",
+   "reference": "    return s.upper()\n",
+   "tests": "assert to_upper('ab') == 'AB'"
+  },
+  {
+   "id": "absolute",
+   "prompt": "def absolute(x):\n    \"\"\"Return the absolute value of x.\"\"\"\n",
+   "reference": "    return x if x >= 0 else -x\n",
+   "tests": "assert absolute(-3) == 3\nassert absolute(2) == 2"
+  },
+  {
+   "id": "join_words",
+   "prompt": "def join_words(words):\n    \"\"\"Join a list of words with single spaces.\"\"\"\n",
+   "reference": "    return ' '.join(words)\n",
+   "tests": "assert join_words(['a', 'b']) == 'a b'"
+  },
+  {
+   "id": "get_key",
+   "prompt": "def get_key(d, key):\n    \"\"\"Return d[key], or None if key is missing.\"\"\"\n",
+   "reference": "    return d.get(key)\n",
+   "tests": "assert get_key({'a': 1}, 'a') == 1\nassert get_key({}, 'a') is None"
+  },
+  {
+   "id": "last",
+   "prompt": "def last(items):\n    \"\"\"Return the last element of a non-empty list.\"\"\"\n",
+   "reference": "    return items[-1]\n",
+   "tests": "assert last([1, 2, 3]) == 3"
+  },
+  {
+   "id": "length",
+   "prompt": "def length(s):\n    \"\"\"Return the number of characters in s.\"\"\"\n",
+   "reference": "    return len(s)\n",
+   "tests": "assert length('abcd') == 4"
+  },
+  {
+   "id": "double_all",
+   "prompt": "def double_all(numbers):\n    \"\"\"Return a new list with every number doubled.\"\"\"\n",
+   "reference": "    return [2 * n for n in numbers]\n",
+   "tests": "assert double_all([1, 2]) == [2, 4]"
+  },
+  {
+   "id": "count_items",
+   "prompt": "def count_items(items, value):\n    \"\"\"Return how many times value occurs in items.\"\"\"\n",
+   "reference": "    return items.count(value)\n",
+   "tests": "assert count_items([1, 2, 1], 1) == 2"
+  },
+  {
+   "id": "strip_spaces",
+   "prompt": "def strip_spaces(s):\n    \"\"\"Return s without leading and trailing whitespace.\"\"\"\n",
+   "reference": "    return s.strip()\n",
+   "tests": "assert strip_spaces('  a ') == 'a'"
+  },
+  {
+   "id": "minimum",
+   "prompt": "def minimum(a, b):\n    \"\"\"Return the smaller of a and b.\"\"\"\n",
+   "reference": "    return a if a < b else b\n",
+   "tests": "assert minimum(2, 5) == 2\nassert minimum(5, 2) == 2"
+  },
+  {
+   "id": "starts_with",
+   "prompt": "def starts_with(s, prefix):\n    \"\"\"Return True if s starts with prefix.\"\"\"\n",
+   "reference": "    return s.startswith(prefix)\n",
+   "tests": "assert starts_with('hello', 'he')\nassert not starts_with('hello', 'lo')"
+  }
+ ]
+}

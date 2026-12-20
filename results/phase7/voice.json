@@ -1,0 +1,87 @@
+{
+ "generated_at": "2026-12-19T22:37:36",
+ "device": "mps",
+ "n": {
+  "train": 11728,
+  "val": 2566,
+  "test": 1538
+ },
+ "speakers": {
+  "train": 49,
+  "val": 10,
+  "test": 8
+ },
+ "threshold": 0.22986936569313868,
+ "test": {
+  "auc": 0.999580756734095,
+  "eer": 0.0061586835761450395,
+  "eer_ci95": [
+   0.0,
+   0.01068008566452194
+  ],
+  "ai_voice_recall": {
+   "value": 0.9662509170946442,
+   "ci_low": 0.9552778980881521,
+   "ci_high": 0.9746031731932342,
+   "n": 1363
+  },
+  "real_voice_fpr": {
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.02147968846835207,
+   "n": 175
+  },
+  "real_voice_fpr_by_speaker": {
+   "LA_0002": {
+    "value": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.16817922405261626,
+    "n": 19
+   },
+   "LA_0021": {
+    "value": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.1843181350088518,
+    "n": 17
+   },
+   "LA_0027": {
+    "value": 0.0,
+    "ci_low": 1.3877787807814457e-17,
+    "ci_high": 0.13797620467498017,
+    "n": 24
+   },
+   "LA_0029": {
+    "value": 0.0,
+    "ci_low": 1.3877787807814457e-17,
+    "ci_high": 0.13797620467498017,
+    "n": 24
+   },
+   "LA_0038": {
+    "value": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.16817922405261626,
+    "n": 19
+   },
+   "LA_0053": {
+    "value": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.16817922405261626,
+    "n": 19
+   },
+   "LA_0061": {
+    "value": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.11696979849974075,
+    "n": 29
+   },
+   "LA_0066": {
+    "value": 0.0,
+    "ci_low": 1.3877787807814457e-17,
+    "ci_high": 0.13797620467498017,
+    "n": 24
+   }
+  }
+ },
+ "limitation": "2019 speech synthesis is far weaker than current voice cloning, and these clips are clean studio\nrecordings, not laptop microphones in rooms. Recall here is not recall against current AI voices in interviews.\nSpeaker sex and accent are not in this package, so subgroup false positives cannot be measured here.",
+ "wall_s": 189.0
+}

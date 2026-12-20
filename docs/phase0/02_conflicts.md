@@ -1,0 +1,28 @@
+# Conflicts between the project documents and the governing prompt
+
+Sources:
+- **Doc A**: *Assessment Digital Twin Platform: Project documentation* (26 pp, `~/Downloads/Assessment_Digital_Twin_Platform_Project_Documentation.pdf`)
+- **Doc B**: *Assessment Trust Twin Platform: Full Documentation* (35 pp, `~/Downloads/Assessment_Trust_Twin_Platform_Full_Documentation.pdf`)
+- **Prompt**: the lead-architect brief of 2026-12-17. **The prompt wins every conflict.**
+
+The two files named `...Project_Documentation.pdf` and `...Project_Documentation (1).pdf` in Downloads are byte-identical, so there are two documents, not three.
+
+| # | Topic | Doc A says | Doc B says | Prompt says | Resolution |
+|---|---|---|---|---|---|
+| C1 | External models | "Hosted and self-hosted LLMs" for attacker and candidate agents; paraphrasers for item variants (§6.4, §6.9) | Frontier LLM APIs for stakeholder agents, attack agents, rubric grading and the candidate assistant (§6.4) | Own models only. No external APIs and no pretrained weights, embeddings or tokenizers | Every model is trained from random initialisation. Attackers for Phase 3 are scripted, not LLM-driven. See the feasibility report for what this costs us. |
+| C2 | Frontier LLMs as a difficulty reference | n/a | Simulated panel "including frontier LLMs"; revise items LLMs solve trivially (Part II §9.3) | No external model calls | **We cannot measure "LLM-solvability" of items.** The twin reports *insufficient evidence* for it. Proxy: consented human red-team sessions, where red-teamers may use their own tools. Those sessions are **evaluation only**, never training data (rule 2). |
+| C3 | LLM output fingerprints | n/a | Similarity search against "LLM output fingerprints" (§6.2) | No external calls; never train on another model's outputs | Dropped. Similarity search is kept only for leaked *human* solutions and our own item bank. |
+| C4 | Deepfake and voice | Deep-tier media synthesis, accent cohorts (§6.4, §6.12) | TC-04, TC-08, TC-09, TC-10 in Phase 5; deepfake enclave | Defer until a separate approved plan exists | Deferred. TC-04 (virtual camera with replayed video) is deferred as well, because it is a media attack. Accent cohorts are dropped from fairness until then. |
+| C5 | Phase plan | 6 phases: Foundation, Trust core, … | Phases 0–5, weeks 1–52, team of about 20 | Phases 0–6 with approval stops | Prompt phases are used. Doc phases are reference only. |
+| C6 | Workplace Twin | Role twin in Phase 4 | Core product (one of three twins), Phase 3 | Phase 6 extension | Phase 6. Stakeholder agents and the candidate AI assistant depend on C1 (own model) and are scoped in the feasibility report. |
+| C7 | Automated actions | "Auto-actions: rotate item when shelf life falls below threshold"; one-click accept (§6.6, §7) | Automated retraining loop | Human approves every recommendation returned to the platform | Auto-actions become **proposals** that a named person approves. The publish gate may block the release of an **assessment version** (never a candidate); a human can override it, and the override is audited. |
+| C8 | Live candidate path | "Never in the live candidate path" (§6.7) | Browser SDK in the candidate editor | Gaze module sits in the live session, in shadow mode, and must never interrupt the exam | The twin engine stays out of the live path. Capture components (telemetry SDK, gaze module) are fail-silent: on any error they stop capturing and the exam continues. |
+| C9 | Integrity Score definition | A single probability that a high score is genuine (§5.2) | A gated vector with intervals and an optional headline (§5.2, Part II §8) | Vector plus a headline only when coverage and sample sizes pass | Doc B's methodology, plus the limitation statement on in-house attackers. |
+| C10 | "Anxiety triggers" | Experience twin simulates "anxiety triggers" (§6.5) | No emotion inference | No emotion or personality inference | Renamed to *friction and drop-off points*. These are modelled from aggregate completion data, never inferred about a person. |
+| C11 | Stack | Kubernetes, Kafka, Iceberg, Airflow or Temporal, from Phase 1 | Kubernetes, Kafka, Flink, ClickHouse, Temporal | Simplest method that passes its test | Phase 1 uses Python, SQLite/Postgres, an in-process queue and Parquet files. Each upgrade needs a measured reason (decision log D-007). |
+| C12 | Synthetic flag | n/a | Flag stripped from the online feature path | Production inference never sees it | Agreed. Enforced by a schema test in Phase 1. |
+| C13 | Demographic data | "Demographic proxies" in the population model (§6.3a) | Subgroups: connectivity, assistive tech, region, device | Measure FP by subgroup; consent | Synthetic populations may carry synthetic attributes. Real subgroup data is self-reported, optional and consented, and stored apart from scores. Protected attributes need legal review (L-05). |
+| C14 | Honeypots and canary tasks | n/a | High-precision positive labels (FR-D6) | Human decisions; legal exposure | Allowed only after legal review (L-09). A canary hit is evidence for a reviewer, never a verdict. |
+| C15 | Scale targets | 100,000+ concurrent sessions | 10,000 per region | n/a | Not a Phase 0–5 target. Load testing is deferred to Phase 6. |
+| C16 | Gaze and phone detection | Not covered | Not covered (only liveness and virtual camera) | Separate live module after Phase 3 | Added as module **G** in the threat catalog (TC-13, TC-14), with its own data and compute line in the feasibility report. |
+| C17 | Resourcing | n/a | Core team of about 20, fully staffed from week 1 | n/a | Assumed team: you plus me. Doc B timelines do not apply. **Needs your confirmation** (Q2 in the README). |

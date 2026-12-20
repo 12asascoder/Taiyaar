@@ -1,0 +1,140 @@
+{
+ "generated_at": "2026-12-19T21:44:09",
+ "T2": {
+  "target": "model cross-entropy below KN 5-gram on test, 95% interval",
+  "model_nats_per_token": 2.4075869106771033,
+  "kn5_nats_per_token": 3.5102848988009923,
+  "gain_nats": 1.1026979881238888,
+  "ci95": [
+   1.0797769602860148,
+   1.126746240240765
+  ],
+  "n_tokens": 390865,
+  "pass": true
+ },
+ "T3": {
+  "target": "pass@10 >= 30% and >= 3 novel passing variants per item",
+  "pass_at_10": 0.15,
+  "ci95": [
+   0.052368745896216595,
+   0.36041886474075696
+  ],
+  "items_with_3_novel": 0,
+  "per_item": [
+   {
+    "id": "add",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "is_even",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "square",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "maximum",
+    "passes_of_10": 1,
+    "novel_passing_variants": 1
+   },
+   {
+    "id": "reverse_string",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "count_vowels",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "first",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "total",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "is_empty",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "to_upper",
+    "passes_of_10": 1,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "absolute",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "join_words",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "get_key",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "last",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "length",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "double_all",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "count_items",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "strip_spaces",
+    "passes_of_10": 1,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "minimum",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   },
+   {
+    "id": "starts_with",
+    "passes_of_10": 0,
+    "novel_passing_variants": 0
+   }
+  ],
+  "pass": false
+ },
+ "T4": {
+  "target": "detector trained with model-made paste variants has TC-02 holdout recall >= without",
+  "status": "insufficient_evidence",
+  "reason": "The Phase 3 session simulator's TC-02 features (paste share, timing, focus) do not depend on answer content, so model-made variants cannot change TC-02 recall there. A content-aware test needs real paste telemetry from consented red-team sessions.",
+  "pass": null
+ },
+ "T5": {
+  "target": "serving in a no-egress sandbox; only labels and metrics leave it",
+  "evidence": "generated code ran under sandbox-exec with network denied, python -I, a temp folder and a 5 s limit; outputs kept are pass/fail counts and AST-difference counts only",
+  "network_blocked_check": true,
+  "pass": true
+ },
+ "limitation": "A small in-house model will likely be much weaker than the tools real cheaters use. Detection recall measured against it must not be presented as recall against real LLM-assisted cheating. Validate with consented human red-team sessions."
+}

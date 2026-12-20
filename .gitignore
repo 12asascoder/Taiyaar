@@ -1,0 +1,26 @@
+# Third-party datasets: licences do not allow redistribution (see data/registry.json for sources)
+data/raw/
+data/prepared/
+# Consented recordings and local databases (candidate events, tenant secrets): never published
+data/consented/
+var/
+# Sealed synthetic holdout: kept unseen so detector tests stay honest
+data/sealed/
+# Gaze and landmark weights trained on MPIIFaceGaze (non-commercial licence)
+models/face_gaze.pt
+models/face_landmarks.pt
+
+# Node and build output
+node_modules/
+prep/dist/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors, OS, local settings
+.DS_Store
+.claude/settings.local.json
+.env
+.env.*

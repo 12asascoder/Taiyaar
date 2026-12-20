@@ -1,0 +1,94 @@
+{
+ "generated_at": "2026-12-19T22:45:20",
+ "device": "mps",
+ "split_people": {
+  "train": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "val": [
+   11,
+   12
+  ],
+  "test": [
+   13,
+   14
+  ]
+ },
+ "n_frames": {
+  "train": 30806,
+  "val": 3863,
+  "test": 2998
+ },
+ "landmarks": {
+  "nme_mean": 0.07104525232338302,
+  "nme_median": 0.05258481369344133,
+  "baseline_mean_shape_nme": 0.5506249364575933,
+  "share_nme_below_0.1": 0.8355570380253502
+ },
+ "gaze": {
+  "angular_error_deg_full_res_crop": 8.380230903625488,
+  "angular_error_deg_pipeline_low_res_crop": 9.740025520324707,
+  "baseline_mean_gaze_deg": 13.211450576782227,
+  "per_person_full_res": {
+   "13": 7.969859600067139,
+   "14": 8.790054321289062
+  }
+ },
+ "anomaly": {
+  "threshold": 12.611783588329004,
+  "calibration_frames": 200,
+  "normal_frame_flag_rate": {
+   "value": 0.001539645881447267,
+   "ci_low": 0.0005988960436318293,
+   "ci_high": 0.0039522878036965785,
+   "k": 4,
+   "n": 2598
+  },
+  "detection_simulated": {
+   "eyes_covered": {
+    "value": 0.01578137028483449,
+    "ci_low": 0.011654427883898815,
+    "ci_high": 0.021338150710648776,
+    "k": 41,
+    "n": 2598
+   },
+   "lower_face_covered": {
+    "value": 0.003464203233256351,
+    "ci_low": 0.0018236172193013367,
+    "ci_high": 0.0065709983506242586,
+    "k": 9,
+    "n": 2598
+   },
+   "half_out_of_frame": {
+    "value": 0.4976905311778291,
+    "ci_low": 0.47848191988226535,
+    "ci_high": 0.5169059620506178,
+    "k": 1293,
+    "n": 2598
+   },
+   "different_person": {
+    "value": 0.05778120184899846,
+    "ci_low": 0.04944184732442592,
+    "ci_high": 0.06742737860080367,
+    "k": 150,
+    "n": 2596
+   }
+  }
+ },
+ "not_measurable": [
+  "subgroup false positives (no demographics)",
+  "temporal behaviour (not video)",
+  "phone detection (no phones in data)"
+ ],
+ "wall_s": 459.7
+}

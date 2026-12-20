@@ -1,0 +1,105 @@
+{
+ "synthetic_scenarios_on_real_speech": true,
+ "test_speakers": 20,
+ "second_voice_detection_by_sex_pair": {
+  "FM": {
+   "value": 0.25,
+   "ci_low": 0.071479212752109,
+   "ci_high": 0.5907245696898311,
+   "k": 2,
+   "n": 8
+  },
+  "MM": {
+   "value": 0.2222222222222222,
+   "ci_low": 0.06322510711784671,
+   "ci_high": 0.5474110308930111,
+   "k": 2,
+   "n": 9
+  },
+  "FF": {
+   "value": 0.6666666666666666,
+   "ci_low": 0.2076596008020477,
+   "ci_high": 0.9385080552796037,
+   "k": 2,
+   "n": 3
+  }
+ },
+ "second_voice_false_positive_by_sex": {
+  "F": {
+   "value": 0.1,
+   "ci_low": 0.017876213095072896,
+   "ci_high": 0.4041500267952385,
+   "k": 1,
+   "n": 10
+  },
+  "M": {
+   "value": 0.4,
+   "ci_low": 0.16818032970623614,
+   "ci_high": 0.6873262302663417,
+   "k": 4,
+   "n": 10
+  }
+ },
+ "loudspeaker_detection_by_sex": {
+  "F": {
+   "value": 0.9,
+   "ci_low": 0.7694822477247771,
+   "ci_high": 0.9604204713173936,
+   "k": 36,
+   "n": 40
+  },
+  "M": {
+   "value": 0.8,
+   "ci_low": 0.652426936536005,
+   "ci_high": 0.895000102745623,
+   "k": 32,
+   "n": 40
+  }
+ },
+ "loudspeaker_false_positive_by_sex": {
+  "F": {
+   "value": 0.1,
+   "ci_low": 0.03957952868260638,
+   "ci_high": 0.23051775227522298,
+   "k": 4,
+   "n": 40
+  },
+  "M": {
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.08762160119728664,
+   "k": 0,
+   "n": 40
+  }
+ },
+ "honest_session_flag_rate_by_sex": {
+  "F": {
+   "value": 0.4,
+   "ci_low": 0.16818032970623614,
+   "ci_high": 0.6873262302663417,
+   "k": 4,
+   "n": 10
+  },
+  "M": {
+   "value": 0.2,
+   "ci_low": 0.05668215145437519,
+   "ci_high": 0.5098375284633583,
+   "k": 2,
+   "n": 10
+  }
+ },
+ "latency_rule_mechanical": {
+  "flag": true,
+  "evidence": [
+   "in 3 answers, a silent wait of 6 s or more was followed by unusually continuous speech (a pattern consistent with reading a prepared answer)"
+  ],
+  "speech_share": [
+   1.0,
+   1.0,
+   1.0,
+   0.9960474308300395,
+   1.0
+  ]
+ },
+ "reading_cadence": "insufficient evidence: all LibriSpeech audio is read speech; needs consented spontaneous vs read recordings"
+}

@@ -1,0 +1,258 @@
+{
+ "_note": "Every dataset must be listed here before code reads it (rule R-02). Licence 'to verify' means not usable.",
+ "datasets": [
+  {
+   "id": "D-SYN-IRT",
+   "name": "Synthetic responses and times from known item parameters",
+   "source_url": null,
+   "licence": "Ours",
+   "licence_verified_by": "n/a (generated in this project)",
+   "consent_basis": "no persons involved",
+   "contains_personal_data": false,
+   "special_category": false,
+   "synthetic": true,
+   "generated_by": "twin/irt.py simulate(); seeds recorded per run",
+   "produced_by_external_model": false,
+   "allowed_uses": [
+    "train",
+    "eval",
+    "calibration"
+   ],
+   "region": "n/a",
+   "retention": "regenerable from seed; summaries kept",
+   "deletion_procedure": "n/a",
+   "datasheet_path": "docs/datasheets/D-SYN-IRT.md"
+  },
+  {
+   "id": "D-REAL-IRT-PUB",
+   "name": "LSAT7 (Bock & Lieberman 1970; 1000 persons x 5 items) and SAT12 (TESTFACT manual, Wood et al. 2003; 600 persons x 32 items) as shipped in R package mirt 1.49",
+   "source_url": "https://cran.r-project.org/src/contrib/mirt_1.49.tar.gz",
+   "licence": "Package GPL (>= 3); licence of the underlying data not stated",
+   "licence_verified_by": "Not verified. User accepted the licence ambiguity for offline evaluation on 2026-12-17 (D-025).",
+   "consent_basis": "historical published data; consent terms unknown",
+   "contains_personal_data": false,
+   "special_category": false,
+   "synthetic": false,
+   "generated_by": null,
+   "produced_by_external_model": false,
+   "allowed_uses": [
+    "eval"
+   ],
+   "status": "usable for offline model checks only; not for calibrating assessments, training, or redistribution",
+   "region": "n/a",
+   "retention": "keep until Phase 2 approval, then review",
+   "deletion_procedure": "delete data/raw/mirt_1.49/",
+   "datasheet_path": null,
+   "sha256": "1687d7b4fb5d239f6ebe126dcefb460766c10d212808ebd8b281798c25d6e78e",
+   "size_bytes": 856927,
+   "downloaded": "2026-12-17",
+   "local_path": "data/raw/mirt_1.49/"
+  },
+  {
+   "id": "D-SYN-SESSIONS",
+   "name": "Synthetic coding sessions, honest and scripted attacks",
+   "source_url": null,
+   "licence": "Ours",
+   "licence_verified_by": "n/a (generated in this project)",
+   "consent_basis": "no persons involved",
+   "contains_personal_data": false,
+   "special_category": false,
+   "synthetic": true,
+   "generated_by": "twin/adversary.py; seeds 101, 202, 303",
+   "produced_by_external_model": false,
+   "allowed_uses": [
+    "train",
+    "eval"
+   ],
+   "region": "n/a",
+   "retention": "regenerable from seed; sealed holdout kept",
+   "deletion_procedure": "delete data/sealed/",
+   "datasheet_path": "docs/datasheets/D-SYN-SESSIONS.md"
+  },
+  {
+   "id": "D-CODE-PSF",
+   "name": "Python 3.14 standard library source (.py files, site-packages excluded)",
+   "source_url": "local: /opt/homebrew/Caskroom/miniconda/base/lib/python3.14 (installed Python)",
+   "licence": "PSF License Agreement (LICENSE.txt in that folder)",
+   "licence_verified_by": "LICENSE.txt present locally; permissive licence allowing use and derivative works",
+   "consent_basis": "no persons; public source code",
+   "contains_personal_data": false,
+   "special_category": false,
+   "synthetic": false,
+   "generated_by": null,
+   "produced_by_external_model": "unknown; files are not date-filtered, so recent stdlib code could include LLM-assisted contributions (risk noted)",
+   "allowed_uses": [
+    "train",
+    "eval"
+   ],
+   "region": "n/a",
+   "retention": "tokenised copies in models/lm/; regenerable",
+   "deletion_procedure": "delete models/lm/*.npy",
+   "datasheet_path": "docs/datasheets/D-CODE-PSF.md"
+  },
+  {
+   "id": "D-ITEMS-EASY",
+   "name": "20 easy Python items with tests",
+   "source_url": null,
+   "licence": "Ours",
+   "licence_verified_by": "n/a",
+   "consent_basis": "no persons",
+   "contains_personal_data": false,
+   "special_category": false,
+   "synthetic": true,
+   "generated_by": "written in this project by the engineering assistant (Claude)",
+   "produced_by_external_model": true,
+   "allowed_uses": [
+    "eval"
+   ],
+   "status": "evaluation only; never used for training or fine-tuning (rule 2)",
+   "region": "n/a",
+   "retention": "kept",
+   "deletion_procedure": "delete data/items/easy_code.json",
+   "datasheet_path": null
+  },
+  {
+   "id": "D-ASVSPOOF19-LA",
+   "name": "ASVspoof 2019 Logical Access, eval shards 0-1 of 9 (Hugging Face parquet mirror)",
+   "source_url": "https://huggingface.co/datasets (ASVspoof 2019 LA parquet mirror); original: Edinburgh DataShare, doi:10.7488/ds/2555",
+   "licence": "ODC-By 1.0 (LICENSE.txt in mirror)",
+   "licence_verified_by": "read LICENSE.txt and README in the download, 2026-12-19",
+   "consent_basis": "original collectors' consent for VCTK speakers (documented by VCTK/ASVspoof organisers)",
+   "contains_personal_data": true,
+   "special_category": false,
+   "synthetic": "mixed: bonafide speech plus 2019 TTS/VC spoofs",
+   "generated_by": "spoofs produced by the organisers' 2019 speech synthesis systems",
+   "produced_by_external_model": true,
+   "allowed_uses": [
+    "train-ai-voice-detector",
+    "eval"
+   ],
+   "status": "rule 2 relaxed by the user for AI-voice detection only (D-047); never used for any other model",
+   "sha256": {
+    "test-00000": "0ed869f9c1c5ef591f5abf363eac2242aab8690c8803055aad07a05abbcbb011",
+    "test-00001": "f3fb70e73f4dfcc50407f3d83c180fd3e1687635d172d1ff8d51056338c03772"
+   },
+   "region": "UK recordings",
+   "retention": "kept for research",
+   "deletion_procedure": "delete data/raw/asvspoof2019_la and data/prepared/voice.npz",
+   "datasheet_path": "docs/datasheets/D-ASVSPOOF19-LA.md"
+  },
+  {
+   "id": "D-HC3",
+   "name": "HC3 Human ChatGPT Comparison Corpus (English, all.jsonl)",
+   "source_url": "https://huggingface.co/datasets/Hello-SimpleAI/HC3",
+   "licence": "CC BY-SA 4.0 per dataset card; some underlying sources (e.g. ELI5/Reddit, WikiQA) carry their own terms",
+   "licence_verified_by": "read dataset card README in the download, 2026-12-19",
+   "consent_basis": "public web text; no individual consent; authors' usernames not included",
+   "contains_personal_data": "possible incidental",
+   "special_category": false,
+   "synthetic": "mixed: human answers plus ChatGPT (Dec 2022/Jan 2023) answers",
+   "generated_by": "ChatGPT answers produced by the dataset authors",
+   "produced_by_external_model": true,
+   "allowed_uses": [
+    "train-ai-text-detector",
+    "eval"
+   ],
+   "status": "rule 2 relaxed by the user for AI-text detection only (D-047); ShareAlike applies to derived datasets, not to model weights (legal review pending)",
+   "sha256": {
+    "all.jsonl": "ee231f82283d754050a4dc58ecf9331afaf5daea7283c6da0b096ed0fb2774cf"
+   },
+   "region": "web",
+   "retention": "kept for research",
+   "deletion_procedure": "delete data/raw/hc3 and data/prepared/text.json",
+   "datasheet_path": "docs/datasheets/D-HC3.md"
+  },
+  {
+   "id": "D-LIBRISPEECH-DEVCLEAN",
+   "name": "LibriSpeech dev-clean (40 speakers x 4 utterances used)",
+   "source_url": "https://www.openslr.org/12",
+   "licence": "CC BY 4.0",
+   "licence_verified_by": "OpenSLR resource page, 2026-12-19; MD5 matches OpenSLR md5sum.txt",
+   "consent_basis": "LibriVox volunteers released recordings to the public domain; corpus released CC BY 4.0",
+   "contains_personal_data": true,
+   "special_category": false,
+   "synthetic": false,
+   "generated_by": null,
+   "produced_by_external_model": false,
+   "allowed_uses": [
+    "eval"
+   ],
+   "status": "used only to validate Dwarpal signal-processing rules (no model trained)",
+   "sha256": {
+    "dev-clean.tar.gz": "76f87d090650617fca0cac8f88b9416e0ebf80350acb97b343a85fa903728ab3"
+   },
+   "region": "mostly US English read speech",
+   "retention": "kept for research",
+   "deletion_procedure": "delete data/raw/librispeech and data/prepared/speech.npz",
+   "datasheet_path": "docs/datasheets/D-LIBRISPEECH-DEVCLEAN.md"
+  },
+  {
+   "id": "D-MPIIFACEGAZE",
+   "name": "MPIIFaceGaze (15 participants, laptop webcam)",
+   "source_url": "https://www.perceptualui.org/research/datasets/MPIIFaceGaze/",
+   "licence": "CC BY-NC-SA 4.0 (readme.txt in archive)",
+   "licence_verified_by": "read readme.txt in the archive, 2026-12-19",
+   "consent_basis": "participants recruited by MPI Informatics; consent procedure not documented in the archive (insufficient evidence)",
+   "contains_personal_data": true,
+   "special_category": "face images are biometric data if used to identify; here used for gaze/landmarks only",
+   "synthetic": false,
+   "generated_by": null,
+   "produced_by_external_model": false,
+   "allowed_uses": [
+    "train-face-gaze-research",
+    "eval"
+   ],
+   "status": "NON-COMMERCIAL: weights trained on it must not ship in a commercial product; retrain on consented recordings before any commercial use",
+   "sha256": {
+    "MPIIFaceGaze.zip": "237c0bd75bd5454b53c8c5b1cacccd73813e8e0475907a0624cdc547dd085482"
+   },
+   "region": "Germany (participants)",
+   "retention": "kept for research",
+   "deletion_procedure": "delete data/raw/mpiifacegaze, data/prepared/face.npz, models/face_*.pt",
+   "datasheet_path": "docs/datasheets/D-MPIIFACEGAZE.md"
+  },
+  {
+   "id": "D-CONSENTED-REC",
+   "name": "Consented staged recordings (host/recorder.py)",
+   "source_url": null,
+   "licence": "Ours",
+   "licence_verified_by": "n/a",
+   "consent_basis": "explicit opt-in consent record per session (consent.json); withdrawal deletes",
+   "contains_personal_data": true,
+   "special_category": "face and voice",
+   "synthetic": false,
+   "generated_by": null,
+   "produced_by_external_model": false,
+   "allowed_uses": [
+    "eval",
+    "train-after-review"
+   ],
+   "status": "collector built; 0 sessions recorded so far",
+   "region": "local machine only",
+   "retention": "until withdrawal or end of study",
+   "deletion_procedure": "POST /record/<id>/withdraw, or delete data/consented/<id>",
+   "datasheet_path": null
+  },
+  {
+   "id": "D-PREP-CONTENT",
+   "name": "Taiyaar lessons, problems, quiz and interview question bank",
+   "source_url": null,
+   "licence": "Ours",
+   "licence_verified_by": "n/a",
+   "consent_basis": "no persons",
+   "contains_personal_data": false,
+   "special_category": false,
+   "synthetic": true,
+   "generated_by": "written in this project by the engineering assistant (Claude)",
+   "produced_by_external_model": true,
+   "allowed_uses": [
+    "content"
+   ],
+   "status": "shown to learners as content; never used to train any model (rule 2)",
+   "region": "n/a",
+   "retention": "kept",
+   "deletion_procedure": "delete prep/web/src/content and prep/shared/interview.json",
+   "datasheet_path": null
+  }
+ ]
+}

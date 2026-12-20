@@ -1,0 +1,99 @@
+{
+ "generated_at": "2026-12-19T22:33:43",
+ "n": {
+  "0": 59531,
+  "1": 12881,
+  "2": 13037
+ },
+ "threshold": 0.4106483459482656,
+ "test": {
+  "auc": 0.9995223406830193,
+  "tpr_at_1pct_fpr": {
+   "value": 0.991455078125,
+   "ci_low": 0.9881397703182205,
+   "ci_high": 0.9938494213219035,
+   "n": 4096
+  },
+  "fpr_human": {
+   "value": 0.01028967676993625,
+   "ci_low": 0.008398138131127914,
+   "ci_high": 0.012601838188794425,
+   "n": 8941
+  },
+  "human_fpr_by_source": {
+   "finance": {
+    "value": 0.046104928457869634,
+    "ci_low": 0.03229050701472733,
+    "ci_high": 0.06542979553298542,
+    "n": 629
+   },
+   "medicine": {
+    "value": 0.03076923076923077,
+    "ci_low": 0.014176572368017202,
+    "ci_high": 0.06549221961655183,
+    "n": 195
+   },
+   "open_qa": {
+    "value": 0.12790697674418605,
+    "ci_low": 0.08600633448937976,
+    "ci_high": 0.18606521872423498,
+    "n": 172
+   },
+   "reddit_eli5": {
+    "value": 0.0015349194167306216,
+    "ci_low": 0.0008782810945399288,
+    "ci_high": 0.0026811695753911654,
+    "n": 7818
+   },
+   "wiki_csai": {
+    "value": 0.18110236220472442,
+    "ci_low": 0.12381808756581346,
+    "ci_high": 0.25711207990501206,
+    "n": 127
+   }
+  },
+  "ai_recall_by_source": {
+   "finance": {
+    "value": 0.9929378531073446,
+    "ci_low": 0.983575608565724,
+    "ci_high": 0.9969798105529862,
+    "n": 708
+   },
+   "medicine": {
+    "value": 0.9951690821256038,
+    "ci_low": 0.9731478289614364,
+    "ci_high": 0.9991467147522743,
+    "n": 207
+   },
+   "open_qa": {
+    "value": 0.9631782945736435,
+    "ci_low": 0.943208766295941,
+    "ci_high": 0.9763023498131607,
+    "n": 516
+   },
+   "reddit_eli5": {
+    "value": 0.9976359338061466,
+    "ci_low": 0.9948516326795649,
+    "ci_high": 0.9989160908085695,
+    "n": 2538
+   },
+   "wiki_csai": {
+    "value": 0.968503937007874,
+    "ci_low": 0.9218126552939786,
+    "ci_high": 0.9876849999032037,
+    "n": 127
+   }
+  },
+  "length_only_baseline": {
+   "auc": 0.7699212032787859,
+   "tpr_at_1pct_fpr": {
+    "value": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0009369774073651883,
+    "n": 4096
+   }
+  }
+ },
+ "limitation": "trained on one 2022 chat model. Current models, paraphrasing tools and humans who edit AI text are\nnot represented, so recall here is not recall against current AI assistance. Human false positives may be higher for\nnon-native English writers; HC3 has no writer demographics, so that cannot be measured here.",
+ "wall_s": 181.9
+}

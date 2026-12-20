@@ -1,0 +1,26 @@
+{
+ "stdlib": "/opt/homebrew/Caskroom/miniconda/base/lib/python3.14",
+ "licence": "PSF License (LICENSE.txt in that folder)",
+ "files": {
+  "train": 612,
+  "val": 66,
+  "test": 74
+ },
+ "tokens": {
+  "train": 2978533,
+  "val": 288205,
+  "test": 390869
+ },
+ "bytes": {
+  "train": 10487994,
+  "val": 983557,
+  "test": 1364991
+ },
+ "T1": {
+  "target": ">= 3 bytes per token on held-out code",
+  "bytes_per_token": 3.4921955949435746,
+  "baseline_bytes_per_token": 1.0,
+  "pass": true
+ },
+ "prepare_s": 17.5
+}

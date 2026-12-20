@@ -1,0 +1,7 @@
+{
+ "path": "data/sealed/phase3_holdout.npz",
+ "sha256": "136ecbfa11a4533198bcd6ebfe642a7a886c402af1fd2fd810b14cfddf26d667",
+ "sealed_at": "2026-12-19T21:54:04",
+ "n": 15000,
+ "generator_seed": 303
+}

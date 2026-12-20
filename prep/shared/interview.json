@@ -1,0 +1,745 @@
+{
+ "_source": "Authored for this project by the engineering assistant (Claude). Content only, never training data (D-PREP-CONTENT).",
+ "tracks": [
+  {
+   "id": "frontend",
+   "title": "Frontend developer (React)",
+   "blurb": "Components, state, rendering and performance questions as asked in frontend rounds.",
+   "questions": [
+    {
+     "id": "fe-state",
+     "kind": "technical",
+     "text": "How does state work in a React component, and when would you lift state up?",
+     "tip": "Define state, say what triggers a re-render, then give one concrete lifting example.",
+     "followup": "How would you share that state across distant components without passing props through every level?",
+     "points": [
+      {
+       "id": "def",
+       "label": "State is data owned by a component that changes over time",
+       "phrases": [
+        "state is data",
+        "useState",
+        "data that changes",
+        "component owns"
+       ],
+       "followup": "What exactly is state, and how is it different from props?"
+      },
+      {
+       "id": "render",
+       "label": "Setting state re-renders the component",
+       "phrases": [
+        "re-render",
+        "rerender",
+        "renders again",
+        "setState triggers"
+       ],
+       "followup": "What happens on screen after you call a state setter?"
+      },
+      {
+       "id": "immutable",
+       "label": "Update immutably (new object or array)",
+       "phrases": [
+        "immutable",
+        "new array",
+        "spread",
+        "do not mutate",
+        "copy of the"
+       ],
+       "followup": "Why shouldn't you push into an array that is held in state?"
+      },
+      {
+       "id": "lift",
+       "label": "Lift state to the closest common parent when siblings need it",
+       "phrases": [
+        "lift state",
+        "common parent",
+        "closest parent",
+        "pass it down as props"
+       ],
+       "followup": "Two sibling components need the same data. Where should it live?"
+      }
+     ]
+    },
+    {
+     "id": "fe-effect",
+     "kind": "technical",
+     "text": "What is useEffect for, and what are common mistakes with it?",
+     "tip": "Say what an effect is, how dependencies work, and how to clean up.",
+     "followup": "When do you not need an effect at all?",
+     "points": [
+      {
+       "id": "sync",
+       "label": "Synchronising with something outside React (fetch, timers, subscriptions)",
+       "phrases": [
+        "side effect",
+        "outside react",
+        "fetch data",
+        "subscription",
+        "timer"
+       ],
+       "followup": "Give an example of something that belongs in an effect."
+      },
+      {
+       "id": "deps",
+       "label": "Dependency array controls when it re-runs",
+       "phrases": [
+        "dependency array",
+        "dependencies",
+        "runs when",
+        "empty array"
+       ],
+       "followup": "What does the dependency array do?"
+      },
+      {
+       "id": "cleanup",
+       "label": "Cleanup function to avoid leaks",
+       "phrases": [
+        "cleanup",
+        "clean up",
+        "return a function",
+        "unsubscribe",
+        "clearinterval"
+       ],
+       "followup": "How do you stop a timer started in an effect when the component unmounts?"
+      },
+      {
+       "id": "derived",
+       "label": "Do not use effects for values you can compute during render",
+       "phrases": [
+        "derived",
+        "compute during render",
+        "unnecessary effect",
+        "calculate it directly"
+       ],
+       "followup": "Is an effect the right tool to compute a filtered list from props?"
+      }
+     ]
+    },
+    {
+     "id": "fe-perf",
+     "kind": "technical",
+     "text": "A list of 5,000 items renders slowly. How would you find and fix the problem?",
+     "tip": "Measure first, then name two or three fixes and when each helps.",
+     "followup": "How would you confirm your fix actually helped?",
+     "points": [
+      {
+       "id": "measure",
+       "label": "Measure first (React Profiler, performance tab)",
+       "phrases": [
+        "profiler",
+        "measure",
+        "performance tab",
+        "devtools"
+       ],
+       "followup": "How would you find out which part is slow before changing code?"
+      },
+      {
+       "id": "virtual",
+       "label": "Virtualise or paginate the list",
+       "phrases": [
+        "virtualize",
+        "virtualise",
+        "windowing",
+        "pagination",
+        "only render visible"
+       ],
+       "followup": "How can you avoid rendering all 5,000 rows at once?"
+      },
+      {
+       "id": "memo",
+       "label": "Avoid needless re-renders (memo, stable keys and callbacks)",
+       "phrases": [
+        "react.memo",
+        "usememo",
+        "usecallback",
+        "memoize",
+        "memoise"
+       ],
+       "followup": "How do you stop unchanged rows from re-rendering?"
+      },
+      {
+       "id": "keys",
+       "label": "Stable unique keys, not array index",
+       "phrases": [
+        "key prop",
+        "stable key",
+        "unique key",
+        "not the index"
+       ],
+       "followup": "What should you use as the key for each row?"
+      }
+     ]
+    },
+    {
+     "id": "fe-a11y",
+     "kind": "technical",
+     "text": "How do you make a form accessible?",
+     "tip": "Cover labels, keyboard use, errors and testing.",
+     "followup": "How would you test it?",
+     "points": [
+      {
+       "id": "labels",
+       "label": "Every input has a visible label",
+       "phrases": [
+        "label",
+        "htmlfor",
+        "aria-label"
+       ],
+       "followup": "How does a screen reader know what an input is for?"
+      },
+      {
+       "id": "keyboard",
+       "label": "Fully usable by keyboard with visible focus",
+       "phrases": [
+        "keyboard",
+        "tab order",
+        "focus"
+       ],
+       "followup": "Can someone fill it in without a mouse?"
+      },
+      {
+       "id": "errors",
+       "label": "Errors are announced and linked to fields",
+       "phrases": [
+        "error message",
+        "aria-describedby",
+        "aria-live",
+        "announce"
+       ],
+       "followup": "How do users of screen readers learn about a validation error?"
+      },
+      {
+       "id": "semantic",
+       "label": "Native elements first (button, input, fieldset)",
+       "phrases": [
+        "semantic",
+        "native",
+        "fieldset",
+        "use a button"
+       ],
+       "followup": "Why prefer a native button over a clickable div?"
+      }
+     ]
+    },
+    {
+     "id": "fe-project",
+     "kind": "behavioural",
+     "text": "Tell me about a frontend feature you built that you are proud of.",
+     "tip": "Use STAR: the situation, your task, what you did, and the result with a number.",
+     "followup": "What would you do differently if you built it again?",
+     "points": [
+      {
+       "id": "context",
+       "label": "Context: who it was for and why",
+       "phrases": [
+        "users",
+        "customers",
+        "the problem was",
+        "needed a"
+       ],
+       "followup": "Who was it for, and what problem did it solve?"
+      },
+      {
+       "id": "you",
+       "label": "Your own technical decisions",
+       "phrases": [
+        "i decided",
+        "i chose",
+        "i built",
+        "i designed"
+       ],
+       "followup": "Which technical decision was yours, and why did you make it?"
+      },
+      {
+       "id": "result",
+       "label": "Measurable result",
+       "phrases": [
+        "reduced",
+        "increased",
+        "improved",
+        "percent",
+        "%"
+       ],
+       "followup": "How did you know it worked? Any numbers?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "backend",
+   "title": "Backend developer (Node and APIs)",
+   "blurb": "REST design, databases, reliability and scaling questions.",
+   "questions": [
+    {
+     "id": "be-rest",
+     "kind": "technical",
+     "text": "Design a REST API for a task manager. Which endpoints and status codes would you use?",
+     "tip": "List resources and verbs, then status codes, then validation.",
+     "followup": "How would you add pagination to the list endpoint?",
+     "points": [
+      {
+       "id": "crud",
+       "label": "CRUD endpoints on /tasks with the right verbs",
+       "phrases": [
+        "get /tasks",
+        "post /tasks",
+        "put /tasks",
+        "patch /tasks",
+        "delete /tasks"
+       ],
+       "followup": "Which HTTP verb creates a task, and which updates part of one?"
+      },
+      {
+       "id": "codes",
+       "label": "Correct status codes (201, 204, 400, 404)",
+       "phrases": [
+        "201",
+        "204",
+        "404",
+        "400",
+        "status code"
+       ],
+       "followup": "What status code do you return after creating a task?"
+      },
+      {
+       "id": "validate",
+       "label": "Validate input at the boundary",
+       "phrases": [
+        "validate",
+        "validation",
+        "schema",
+        "reject invalid"
+       ],
+       "followup": "What happens if the title is missing?"
+      },
+      {
+       "id": "idempotent",
+       "label": "PUT and DELETE are idempotent",
+       "phrases": [
+        "idempotent",
+        "same result",
+        "safe to retry"
+       ],
+       "followup": "What happens if a client sends the same DELETE twice?"
+      }
+     ]
+    },
+    {
+     "id": "be-index",
+     "kind": "technical",
+     "text": "A query on a large table is slow. How do you investigate and fix it?",
+     "tip": "Explain the plan, indexes, and the trade-off.",
+     "followup": "What is the cost of adding an index?",
+     "points": [
+      {
+       "id": "explain",
+       "label": "Read the query plan (EXPLAIN)",
+       "phrases": [
+        "explain",
+        "query plan",
+        "execution plan"
+       ],
+       "followup": "How do you see what the database is actually doing?"
+      },
+      {
+       "id": "index",
+       "label": "Add an index on filtered or joined columns",
+       "phrases": [
+        "index",
+        "b-tree",
+        "composite index"
+       ],
+       "followup": "Which columns would you index?"
+      },
+      {
+       "id": "scan",
+       "label": "Recognise a full table scan",
+       "phrases": [
+        "full table scan",
+        "seq scan",
+        "scanning every row"
+       ],
+       "followup": "What does a sequential scan tell you?"
+      },
+      {
+       "id": "tradeoff",
+       "label": "Indexes slow writes and use space",
+       "phrases": [
+        "slower writes",
+        "write cost",
+        "storage",
+        "trade-off",
+        "tradeoff"
+       ],
+       "followup": "Why not index every column?"
+      }
+     ]
+    },
+    {
+     "id": "be-cache",
+     "kind": "technical",
+     "text": "When would you add a cache, and what can go wrong?",
+     "tip": "Say what to cache, where, for how long, and how to invalidate it.",
+     "followup": "How would you keep the cache and database consistent?",
+     "points": [
+      {
+       "id": "when",
+       "label": "Read-heavy, expensive, rarely changing data",
+       "phrases": [
+        "read heavy",
+        "read-heavy",
+        "expensive",
+        "frequently read"
+       ],
+       "followup": "What kind of data benefits most from caching?"
+      },
+      {
+       "id": "ttl",
+       "label": "Expiry (TTL) and invalidation",
+       "phrases": [
+        "ttl",
+        "expire",
+        "invalidate",
+        "invalidation"
+       ],
+       "followup": "How does stale data leave the cache?"
+      },
+      {
+       "id": "stale",
+       "label": "Stale reads and consistency",
+       "phrases": [
+        "stale",
+        "consistency",
+        "out of date"
+       ],
+       "followup": "What can a user see if the cache is out of date?"
+      },
+      {
+       "id": "stampede",
+       "label": "Cache stampede or thundering herd",
+       "phrases": [
+        "stampede",
+        "thundering herd",
+        "many requests miss"
+       ],
+       "followup": "What happens when a popular key expires under heavy load?"
+      }
+     ]
+    },
+    {
+     "id": "be-auth",
+     "kind": "technical",
+     "text": "How would you store passwords and handle login sessions?",
+     "tip": "Hashing, sessions or tokens, and what you never do.",
+     "followup": "How do you log a user out everywhere?",
+     "points": [
+      {
+       "id": "hash",
+       "label": "Slow salted hash (bcrypt, scrypt, argon2)",
+       "phrases": [
+        "bcrypt",
+        "argon2",
+        "scrypt",
+        "salted hash",
+        "hash the password"
+       ],
+       "followup": "How exactly should the password be stored?"
+      },
+      {
+       "id": "never",
+       "label": "Never store plain text or reversible encryption",
+       "phrases": [
+        "plain text",
+        "never store",
+        "not encrypt"
+       ],
+       "followup": "Why not just encrypt the password?"
+      },
+      {
+       "id": "session",
+       "label": "Session cookie (HttpOnly, Secure) or short-lived token",
+       "phrases": [
+        "httponly",
+        "secure cookie",
+        "session",
+        "jwt",
+        "token"
+       ],
+       "followup": "Where does the session live on the client, and how is it protected?"
+      },
+      {
+       "id": "limit",
+       "label": "Rate limiting and lockout against guessing",
+       "phrases": [
+        "rate limit",
+        "lockout",
+        "brute force"
+       ],
+       "followup": "How do you slow down someone guessing passwords?"
+      }
+     ]
+    },
+    {
+     "id": "be-incident",
+     "kind": "behavioural",
+     "text": "Tell me about a time production broke. What did you do?",
+     "tip": "STAR, and say what changed afterwards so it would not happen again.",
+     "followup": "What did the team change afterwards?",
+     "points": [
+      {
+       "id": "impact",
+       "label": "Impact and how it was noticed",
+       "phrases": [
+        "alert",
+        "users reported",
+        "down for",
+        "errors"
+       ],
+       "followup": "How did you find out, and who was affected?"
+      },
+      {
+       "id": "you",
+       "label": "Your actions to restore service",
+       "phrases": [
+        "i rolled back",
+        "i checked",
+        "i fixed",
+        "i found"
+       ],
+       "followup": "What did you do first?"
+      },
+      {
+       "id": "prevent",
+       "label": "Prevention afterwards",
+       "phrases": [
+        "postmortem",
+        "post-mortem",
+        "added a test",
+        "monitoring",
+        "never happened again"
+       ],
+       "followup": "What stopped it happening again?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "behavioural",
+   "title": "Behavioural and HR round",
+   "blurb": "Common HR questions. Practise clear structure and speaking at a steady pace.",
+   "questions": [
+    {
+     "id": "hr-intro",
+     "kind": "general",
+     "text": "Tell me about yourself.",
+     "tip": "Present, past, future in about a minute: what you do now, what got you here, why this role.",
+     "followup": "Why are you interested in this role specifically?",
+     "points": [
+      {
+       "id": "now",
+       "label": "What you do now",
+       "phrases": [
+        "currently",
+        "i am a",
+        "right now i",
+        "i work"
+       ],
+       "followup": "What are you working on at the moment?"
+      },
+      {
+       "id": "past",
+       "label": "One or two relevant past highlights",
+       "phrases": [
+        "before that",
+        "previously",
+        "i built",
+        "i studied"
+       ],
+       "followup": "What experience led you here?"
+      },
+      {
+       "id": "why",
+       "label": "Why this role",
+       "phrases": [
+        "this role",
+        "interested in",
+        "excited about",
+        "looking for"
+       ],
+       "followup": "Why this role, and why now?"
+      }
+     ]
+    },
+    {
+     "id": "hr-conflict",
+     "kind": "behavioural",
+     "text": "Describe a disagreement with a teammate and how you resolved it.",
+     "tip": "Stay factual and fair to the other person; focus on what you did and what you learned.",
+     "followup": "What did you learn about working with that person?",
+     "points": [
+      {
+       "id": "issue",
+       "label": "The disagreement, stated neutrally",
+       "phrases": [
+        "we disagreed",
+        "disagreement",
+        "different views",
+        "did not agree"
+       ],
+       "followup": "What exactly did you disagree about?"
+      },
+      {
+       "id": "listen",
+       "label": "Listening to understand their view",
+       "phrases": [
+        "listened",
+        "understand their",
+        "asked why",
+        "their point"
+       ],
+       "followup": "How did you understand their side?"
+      },
+      {
+       "id": "resolve",
+       "label": "How it was resolved",
+       "phrases": [
+        "agreed",
+        "compromise",
+        "decided together",
+        "resolved"
+       ],
+       "followup": "How did it end?"
+      }
+     ]
+    },
+    {
+     "id": "hr-failure",
+     "kind": "behavioural",
+     "text": "Tell me about a mistake you made and what you learned.",
+     "tip": "Own the mistake, keep it short, spend most time on the fix and the lesson.",
+     "followup": "How do you work differently now?",
+     "points": [
+      {
+       "id": "own",
+       "label": "Owning the mistake",
+       "phrases": [
+        "my mistake",
+        "i made a mistake",
+        "i missed",
+        "i forgot",
+        "i was wrong"
+       ],
+       "followup": "What was your part in it?"
+      },
+      {
+       "id": "fix",
+       "label": "What you did to fix it",
+       "phrases": [
+        "i fixed",
+        "i told",
+        "i corrected",
+        "i apologi"
+       ],
+       "followup": "What did you do once you noticed?"
+      },
+      {
+       "id": "learn",
+       "label": "The lesson and the change since",
+       "phrases": [
+        "i learned",
+        "now i",
+        "since then",
+        "lesson"
+       ],
+       "followup": "What do you do differently now?"
+      }
+     ]
+    },
+    {
+     "id": "hr-strength",
+     "kind": "behavioural",
+     "text": "What is your greatest strength, with an example?",
+     "tip": "One strength, one real example, one result.",
+     "followup": "How does that strength help in this role?",
+     "points": [
+      {
+       "id": "name",
+       "label": "One named strength",
+       "phrases": [
+        "my strength",
+        "i am good at",
+        "strength is"
+       ],
+       "followup": "Which single strength would you pick?"
+      },
+      {
+       "id": "example",
+       "label": "A real example",
+       "phrases": [
+        "for example",
+        "for instance",
+        "once",
+        "when i"
+       ],
+       "followup": "Can you give a specific example?"
+      },
+      {
+       "id": "result",
+       "label": "The result it led to",
+       "phrases": [
+        "result",
+        "which meant",
+        "so that",
+        "helped"
+       ],
+       "followup": "What came of it?"
+      }
+     ]
+    },
+    {
+     "id": "hr-questions",
+     "kind": "general",
+     "text": "Do you have any questions for us?",
+     "tip": "Ask about the work, the team or how success is measured. Avoid questions answered on the website.",
+     "followup": "Anything else you would like to know?",
+     "points": [
+      {
+       "id": "work",
+       "label": "About the day-to-day work",
+       "phrases": [
+        "day to day",
+        "typical day",
+        "what would i work on",
+        "first project"
+       ],
+       "followup": "What would you like to know about the work itself?"
+      },
+      {
+       "id": "team",
+       "label": "About the team",
+       "phrases": [
+        "team",
+        "who would i work with",
+        "how does the team"
+       ],
+       "followup": "What would you like to know about the team?"
+      },
+      {
+       "id": "success",
+       "label": "How success is measured",
+       "phrases": [
+        "success",
+        "first 90 days",
+        "measure",
+        "expectations"
+       ],
+       "followup": "Would you like to know how success is measured in this role?"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

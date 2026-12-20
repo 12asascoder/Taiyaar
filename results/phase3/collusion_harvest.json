@@ -1,0 +1,87 @@
+{
+ "synthetic": true,
+ "session_fpr_target": 0.01,
+ "threshold": 0.34100000100000005,
+ "test_seen": {
+  "ring_pair_recall": {
+   "value": 0.6712962962962963,
+   "ci_low": 0.6256602003957746,
+   "ci_high": 0.7139128186567506,
+   "k": 290,
+   "n": 432
+  },
+  "honest_pair_fpr": {
+   "value": 0.00012408817351072034,
+   "ci_low": 7.392121556889723e-05,
+   "ci_high": 0.00020829406591016072,
+   "k": 14,
+   "n": 112823
+  },
+  "ring_member_recall": {
+   "value": 0.9,
+   "ci_low": 0.8600729132445183,
+   "ci_high": 0.929468497729654,
+   "k": 261,
+   "n": 290
+  },
+  "honest_sessions_flagged": {
+   "value": 0.015333333333333332,
+   "ci_low": 0.0102389148786146,
+   "ci_high": 0.022903846632814653,
+   "k": 23,
+   "n": 1500
+  }
+ },
+ "test_heavy_edit": {
+  "ring_pair_recall": {
+   "value": 0.00468384074941452,
+   "ci_low": 0.0012854192301035676,
+   "ci_high": 0.01691491562661586,
+   "k": 2,
+   "n": 427
+  },
+  "honest_pair_fpr": {
+   "value": 0.00028339650713804954,
+   "ci_low": 0.00020076104295064872,
+   "ci_high": 0.00040003203242250764,
+   "k": 32,
+   "n": 112916
+  },
+  "ring_member_recall": {
+   "value": 0.01384083044982699,
+   "ci_low": 0.005395242153084342,
+   "ci_high": 0.035041173060734856,
+   "k": 4,
+   "n": 289
+  },
+  "honest_sessions_flagged": {
+   "value": 0.025333333333333333,
+   "ci_low": 0.01851196864747831,
+   "ci_high": 0.034579704249547316,
+   "k": 38,
+   "n": 1500
+  }
+ },
+ "harvesting": {
+  "rule": {
+   "min_sessions": 6,
+   "min_empty_share": 0.5,
+   "max_median_s": 180
+  },
+  "recall": {
+   "value": 0.98,
+   "ci_low": 0.929988209271456,
+   "ci_high": 0.9944980324498376,
+   "k": 98,
+   "n": 100
+  },
+  "fpr": {
+   "value": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0007677019450571244,
+   "k": 0,
+   "n": 5000
+  },
+  "note": "rule set by hand before this run; harvesting simulator is crude, so this only checks the rule works"
+ }
+}
