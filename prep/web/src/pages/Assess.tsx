@@ -4,7 +4,7 @@ import { diff, replayText, sender, type Ev } from '../lib/capture'
 import { SignIn } from './Account'
 
 type View = { attempt: number; number: number; of: number; proctored: boolean; lang: string; key: string; nextSeq: number; deadline: number; serverNow: number; started: number
-  starter: string; history: Ev[]; problem: { title: string; level: string; statement: string; input: string; output: string; examples: [string, string][] } }
+  starter: string; instruction: string | null; history: Ev[]; problem: { title: string; level: string; statement: string; input: string; output: string; examples: [string, string][] } }
 type Run = { compileError?: string; runs?: { input: string; expected: string; got: string; error: string | null; ok: boolean }[] }
 const LANGS = { python: 'Python', javascript: 'JavaScript', java: 'Java', cpp: 'C++' }
 const PROMPTS = ['Look to your left, then back', 'Look to your right, then back', 'Raise one hand', 'Look up, then back']
@@ -18,6 +18,8 @@ export default function Assess() {
   const [needsConsent, setNeedsConsent] = useState(false)
   const [agree, setAgree] = useState(false)
   const [camera, setCamera] = useState(true)
+  const [study, setStudy] = useState(false)
+  const [research, setResearch] = useState(false)
   const [followups, setFollowups] = useState<{ attempt: number; questions: string[] } | null>(null)
   const [done, setDone] = useState(false)
   const [msg, setMsg] = useState('')
@@ -27,10 +29,11 @@ export default function Assess() {
   async function join(e?: FormEvent) {
     e?.preventDefault(); setMsg('')
     try {
-      const r = await api('/join', { code: code.trim(), lang, ...(needsConsent && { consent: agree, camera }) })
+      const r = await api('/join', { code: code.trim(), lang, ...(needsConsent && { consent: agree, camera }), ...(study && { research }) })
       if (r.done) { setView(null); setDone(true) } else { setView(r); if (r.proctored) document.documentElement.requestFullscreen?.().catch(() => {}) }
     } catch (err) {
       if (err instanceof ApiError && err.status === 403 && /proctored/.test(err.message)) setNeedsConsent(true)
+      if (err instanceof ApiError && err.status === 403 && /research study/.test(err.message)) setStudy(true)
       setMsg((err as Error).message)
     }
   }
@@ -52,7 +55,12 @@ export default function Assess() {
                 <label><input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} />I agree to this recording</label>
                 <label><input type="checkbox" checked={!camera} onChange={e => setCamera(!e.target.checked)} />No camera (accommodation, or I have none). The reviewer is told, and it is not held against me.</label>
               </fieldset>}
-              <button className="primary" type="submit" disabled={needsConsent && !agree}>Start</button>
+              {study && <fieldset>
+                <legend>Research study</legend>
+                <p className="small">Your edit timing and code are used to measure how well the checks work, including how often they wrongly flag honest people. Evaluation only, never training. It has no effect on any job or grade. You must be 18 or over. You can stop at any time and delete your data from the Account page. Each problem comes with an instruction to follow.</p>
+                <label><input type="checkbox" checked={research} onChange={e => setResearch(e.target.checked)} />I am 18 or over and agree to take part</label>
+              </fieldset>}
+              <button className="primary" type="submit" disabled={(needsConsent && !agree) || (study && !research)}>Start</button>
               <p className="small muted">Need more time or a different arrangement? Ask before you start: see Contact.</p>
             </form>}
       {msg && <p className="bad" role="alert">{msg}</p>}
@@ -133,6 +141,7 @@ function Editor({ view, camera, onSubmitted }: { view: View; camera: boolean; on
   return (
     <>
       <p><b>{p.title}</b> · {p.level} · problem {view.number} of {view.of} · <span role="timer">{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')} left</span></p>
+      {view.instruction && <p className="notice"><b>Study instruction:</b> {view.instruction}</p>}
       <p>{p.statement} Read from standard input and print to standard output.</p>
       <p className="small"><b>Input:</b> {p.input} <b>Output:</b> {p.output}</p>
       {p.examples.map(([i, o], k) => <div className="example" key={k}><pre className="code">{i}</pre><pre className="code">{o}</pre></div>)}

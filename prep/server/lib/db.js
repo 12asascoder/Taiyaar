@@ -28,6 +28,9 @@ const MIGRATIONS = [
    CREATE TABLE slots(id INTEGER PRIMARY KEY, interviewer_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
      starts INTEGER NOT NULL, booked_by INTEGER REFERENCES users ON DELETE SET NULL);
    CREATE TABLE webhooks(id TEXT PRIMARY KEY, ts INTEGER NOT NULL);`,
+  `ALTER TABLE assessments ADD COLUMN study INTEGER NOT NULL DEFAULT 0`,
+  `CREATE TABLE accommodations(assessment_id INTEGER NOT NULL REFERENCES assessments ON DELETE CASCADE, email TEXT NOT NULL,
+     extra_percent INTEGER NOT NULL, note TEXT NOT NULL, PRIMARY KEY(assessment_id, email))`,
 ]
 
 export function openDb(file = process.env.DB_PATH ?? path.resolve(import.meta.dirname, '../../../var/taiyaar.db')) {

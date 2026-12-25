@@ -11,7 +11,8 @@ export default function Recruiter() {
   const [list, setList] = useState<Asm[]>([])
   const [rows, setRows] = useState<Row[] | null>(null)
   const [open, setOpen] = useState<number | null>(null)
-  const [form, setForm] = useState({ title: '', count: 2, minutes: 45, proctored: false, region: 'default' })
+  const [asm, setAsm] = useState<number | null>(null)
+  const [form, setForm] = useState({ title: '', count: 2, minutes: 45, proctored: false, study: false, region: 'default' })
   const [msg, setMsg] = useState('')
   const staff = me?.role === 'recruiter' || me?.role === 'admin'
   const load = () => api<Asm[]>('/assessments').then(setList, e => setMsg(e.message))
@@ -30,17 +31,34 @@ export default function Recruiter() {
         <label>Minutes each<input type="number" min={5} max={180} value={form.minutes} onChange={e => setForm({ ...form, minutes: Number(e.target.value) })} /></label>
         <label>Data region<select value={form.region} onChange={e => setForm({ ...form, region: e.target.value })}>{['default', 'eu', 'uk', 'in', 'us'].map(r => <option key={r}>{r}</option>)}</select></label>
         <label><input type="checkbox" checked={form.proctored} onChange={e => setForm({ ...form, proctored: e.target.checked })} />Proctored (candidate must consent)</label>
+        <label><input type="checkbox" checked={form.study} onChange={e => setForm({ ...form, study: e.target.checked })} />Research study (volunteers only, never applicants)</label>
         <button className="primary" type="submit">Create assessment</button>
       </form>
       <table><thead><tr><th>Title</th><th>Code to send candidates</th><th>Setup</th><th /></tr></thead>
         <tbody>{list.map(a => <tr key={a.id}><td>{a.title}</td><td><code>{a.code}</code></td><td>{a.count} × {a.minutes} min{a.proctored ? ', proctored' : ''}</td>
-          <td><button onClick={async () => { setOpen(null); setRows(await api(`/assessments/${a.id}/attempts`)) }}>Answers</button></td></tr>)}</tbody></table>
+          <td><button onClick={async () => { setOpen(null); setAsm(a.id); setRows(await api(`/assessments/${a.id}/attempts`)) }}>Answers</button></td></tr>)}</tbody></table>
+      {asm && <Accommodation key={asm} id={asm} />}
       {rows && (rows.length ? <table><thead><tr><th>Candidate</th><th>Problem</th><th>Tests</th><th>Flags</th><th>Decision</th><th /></tr></thead>
         <tbody>{rows.map(r => <tr key={r.id}><td>{r.email}</td><td>{r.problem_id} ({r.lang})</td><td>{r.passed === null ? 'in progress' : `${r.passed}/${r.total}`}</td><td>{r.flags ?? ''}</td><td>{r.decision?.decision.replace('_', ' ') ?? ''}</td>
           <td><button onClick={() => setOpen(r.id)}>Review</button></td></tr>)}</tbody></table> : <p>No answers yet.</p>)}
       {open && <Attempt key={open} id={open} />}
       {msg && <p className="bad" role="alert">{msg}</p>}
     </>
+  )
+}
+
+function Accommodation({ id }: { id: number }) {
+  const [f, setF] = useState({ email: '', extraPercent: 50, note: '' })
+  const [msg, setMsg] = useState('')
+  return (
+    <form className="card form" onSubmit={async e => { e.preventDefault(); try { await api(`/assessments/${id}/accommodations`, f); setMsg('Saved. It applies to problems started from now.') } catch (err) { setMsg((err as Error).message) } }}>
+      <b>Accommodation for one candidate</b>
+      <label>Candidate’s email<input type="email" required value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></label>
+      <label>Extra time (%)<input type="number" min={0} max={200} value={f.extraPercent} onChange={e => setF({ ...f, extraPercent: Number(e.target.value) })} /></label>
+      <label>Note for the reviewer (for example dictation or screen reader)<input type="text" maxLength={500} value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></label>
+      <button type="submit">Save</button>
+      {msg && <p role="status">{msg}</p>}
+    </form>
   )
 }
 
@@ -58,6 +76,7 @@ function Attempt({ id }: { id: number }) {
     <section className="card">
       <h2>{a.email}: {a.problem}</h2>
       <p className="small muted">{a.notice}</p>
+      {a.accommodation && <p className="notice">Accommodation: {a.accommodation.extra_percent}% extra time. {a.accommodation.note} Dictation and assistive technology can insert text without key presses.</p>}
       {!r ? <p>Not submitted yet.</p> : <>
         <p>Hidden tests passed: {r.passed} of {r.total}{r.compileError && ' (did not compile)'}</p>
         <h3>Flags to look into</h3>

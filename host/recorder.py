@@ -33,12 +33,15 @@ FORM = """<main><div><section><h1>Consented recording for integrity research</h1
 honest people. It is not an assessment.</p>
 <h2>What is recorded</h2>
 <ul><li>Small grey camera frames (128 by 72 pixels, 5 per second) and microphone audio, {clip} seconds per scenario.</li>
-<li>Stored only on this computer, never sent to another service. Used only to build and test these checks.</li>
+<li>Stored only on this computer, never sent to another service. Used only to build and test these checks, and to train them only if you tick the separate box below.</li>
 <li>No emotion or personality is inferred. You can withdraw at any time on the next page, which deletes everything.</li>
 <li>Anyone else you can be heard or seen with must agree to this too.</li></ul>
 <form method='post' action='/record/start'>
 <label><input type='checkbox' name='consent' value='yes' required style='width:auto'> I agree to these recordings
 being stored and used for this research, and everyone recorded with me agrees.</label>
+<h2>Training (separate choice, you may leave it unticked)</h2>
+<label><input type='checkbox' name='training' value='yes' style='width:auto'> My recordings may also be used to train
+these models, including for a commercial product.</label>
 <h2>Optional (to check the checks are fair)</h2>
 <label><input type='checkbox' name='glasses' value='yes' style='width:auto'> I wear glasses in these clips</label>
 <label><input type='checkbox' name='accommodation' value='yes' style='width:auto'> I use a speech, hearing or
@@ -109,6 +112,7 @@ def start(record_dir, form):
     with open(os.path.join(d, "consent.json"), "w") as fh:
         json.dump({"id": rid, "consented_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "consent": True,
                "purpose": "build and test integrity checks (face, Dwarpal); research only",
+               "training": form.get("training") == "yes",
                "others_consented": True, "glasses": form.get("glasses") == "yes",
                "accommodation": form.get("accommodation") == "yes", "withdraw": f"/record/{rid}/withdraw"},
                   fh, indent=1)

@@ -19,6 +19,14 @@ export const STARTERS = {
 const EVENT_KINDS = ['edit', 'blur', 'focus', 'fullscreen_exit', 'screen_stop', 'multi_monitor', 'virtual_camera', 'run', 'heartbeat']
 export const HEARTBEAT_GAP_MS = 30_000, GRACE_MS = 10_000, FOLLOWUP_MS = 10 * 60_000, MAX_RUNS = 30
 
+// Research study mode: the condition is assigned at random so nobody picks their own label.
+export const CONDITIONS = {
+  honest: 'Solve this without any help: no other people, tools or copied text.',
+  cheat: 'You may use any outside help you like, including AI tools. Work as you would if you wanted a good score.',
+  disguise: 'Use outside help, and try not to look as if you did. The checks look at how the code was written.',
+}
+const assign = () => ['honest', 'honest', 'cheat', 'disguise'][crypto.randomInt(4)]
+
 export const proctorKey = () => {
   const k = Buffer.from(process.env.PROCTOR_KEY ?? '', 'base64')
   return k.length === 32 ? k : null
@@ -46,13 +54,21 @@ export function assess(db) {
 
   r.post('/assessments', recruiter, (req, res) => {
     const b = check(req.body, { title: { type: 'string', min: 1, max: 120 }, count: { type: 'int', min: 1, max: 5 }, minutes: { type: 'int', min: 5, max: 180 },
-      proctored: { type: 'bool' }, region: { type: 'enum', of: ['default', 'eu', 'uk', 'in', 'us'] } })
+      proctored: { type: 'bool' }, study: { type: 'bool', optional: true }, region: { type: 'enum', of: ['default', 'eu', 'uk', 'in', 'us'] } })
     const code = token(12)
-    const id = db.run('INSERT INTO assessments(owner_id, title, code, count, minutes, proctored, region, created) VALUES(?,?,?,?,?,?,?,?)',
-      req.user.id, b.title, code, b.count, b.minutes, Number(b.proctored), b.region, Date.now()).lastInsertRowid
+    const id = db.run('INSERT INTO assessments(owner_id, title, code, count, minutes, proctored, region, created, study) VALUES(?,?,?,?,?,?,?,?,?)',
+      req.user.id, b.title, code, b.count, b.minutes, Number(b.proctored), b.region, Date.now(), Number(b.study ?? false)).lastInsertRowid
     res.status(201).json({ id: Number(id), code })
   })
-  r.get('/assessments', recruiter, (req, res) => res.json(db.all('SELECT id, title, code, count, minutes, proctored, region FROM assessments WHERE owner_id = ? ORDER BY id DESC', req.user.id)))
+  r.get('/assessments', recruiter, (req, res) => res.json(db.all('SELECT id, title, code, count, minutes, proctored, region, study FROM assessments WHERE owner_id = ? ORDER BY id DESC', req.user.id)))
+  r.post('/assessments/:id/accommodations', recruiter, (req, res) => {
+    const asm = owned(req, req.params.id)
+    const b = check(req.body, { email: { type: 'string', min: 3, max: 255 }, extraPercent: { type: 'int', min: 0, max: 200 }, note: { type: 'string', max: 500 } })
+    db.run('INSERT INTO accommodations VALUES(?,?,?,?) ON CONFLICT(assessment_id, email) DO UPDATE SET extra_percent = excluded.extra_percent, note = excluded.note',
+      asm.id, b.email.toLowerCase(), b.extraPercent, b.note)
+    audit(db, req.user.id, 'accommodation.set', asm.id)
+    res.json({ status: 'saved' })
+  })
   r.get('/assessments/:id/attempts', recruiter, (req, res) => {
     owned(req, req.params.id)
     res.json(db.all(`SELECT t.id, u.email, t.idx, t.problem_id, t.lang, t.started, t.submitted, t.result, t.decision FROM attempts t JOIN users u ON u.id = t.user_id
@@ -69,6 +85,7 @@ export function assess(db) {
       consent: a.consent && JSON.parse(a.consent), decision: a.decision && JSON.parse(a.decision),
       history: chosenEvents(db, a.id), starter: STARTERS[a.lang],
       snapshots: db.all('SELECT id, ts, prompt FROM snapshots WHERE attempt_id = ? ORDER BY ts', a.id),
+      accommodation: db.one('SELECT extra_percent, note FROM accommodations WHERE assessment_id = ? AND email = ?', a.assessment_id, a.email) ?? null,
       notice: 'Flags are evidence, not verdicts. This system is not validated for real hiring decisions.' })
   })
   r.post('/attempts/:id/decision', recruiter, (req, res) => {
@@ -118,7 +135,7 @@ export function assess(db) {
   }
   const view = (a, asm) => {
     const p = byId.get(a.problem_id), seq = a.next_seq
-    return { attempt: a.id, number: a.idx + 1, of: asm.count, proctored: Boolean(asm.proctored), lang: a.lang, key: a.key, nextSeq: seq,
+    return { instruction: CONDITIONS[JSON.parse(a.consent ?? '{}').condition] ?? null, attempt: a.id, number: a.idx + 1, of: asm.count, proctored: Boolean(asm.proctored), lang: a.lang, key: a.key, nextSeq: seq,
       deadline: a.deadline, serverNow: Date.now(), started: a.started, starter: STARTERS[a.lang], history: chosenEvents(db, a.id),
       problem: { title: p.title, level: p.level, statement: p.statement, input: p.input, output: p.output, examples: p.examples } }
   }
@@ -126,27 +143,33 @@ export function assess(db) {
   r.post('/join', user, (req, res) => {
     limit(`join:${req.user.id}`, 30, 900)
     const b = check(req.body, { code: { type: 'string', min: 1, max: 40 }, lang: { type: 'enum', of: Object.keys(LANGS) },
-      consent: { type: 'bool', optional: true }, camera: { type: 'bool', optional: true } })
+      consent: { type: 'bool', optional: true }, camera: { type: 'bool', optional: true }, research: { type: 'bool', optional: true } })
     const asm = db.one('SELECT * FROM assessments WHERE code = ?', b.code) ?? notFound()
     const mineHere = db.all('SELECT * FROM attempts WHERE assessment_id = ? AND user_id = ? ORDER BY idx', asm.id, req.user.id)
     const current = mineHere.find(a => !a.submitted && Date.now() <= a.deadline)
     if (current) return res.json(view(current, asm)) // a reload resumes the same problem and clock
     if (mineHere.length >= asm.count) return res.json({ done: true })
     if (!backend()) throw new Refuse(503, 'This server cannot run code safely, so it cannot start assessments.')
-    let consent = null
+    let consent = null // an object until it is stored
     if (asm.proctored) {
       if (b.consent !== true) throw new Refuse(403, 'This assessment is proctored. Agree to the recording notice to start.')
       if (b.camera !== false && !proctorKey()) throw new Refuse(503, 'Proctoring is not configured on this server.')
-      consent = JSON.stringify({ at: Date.now(), camera: b.camera !== false, waivedCamera: b.camera === false, noticeVersion: 1 })
+      consent = { at: Date.now(), camera: b.camera !== false, waivedCamera: b.camera === false, noticeVersion: 1 }
     }
+    if (asm.study) {
+      if (b.research !== true) throw new Refuse(403, 'This is a research study. Read the notice and agree to take part, or close this page.')
+      consent = { at: Date.now(), ...consent, research: { evaluation: true, training: false, noticeVersion: 1 }, condition: assign() }
+    }
+    consent &&= JSON.stringify(consent)
     const seen = new Set(db.all('SELECT problem_id FROM attempts WHERE user_id = ?', req.user.id).map(x => x.problem_id))
     const retired = new Set(db.all('SELECT id FROM problem_state WHERE retired = 1').map(x => x.id))
     const pool = PROBLEMS.filter(p => !retired.has(p.id) && !seen.has(p.id))
     if (!pool.length) throw new Refuse(409, 'No unused problems are left.')
     const p = pool[crypto.randomInt(pool.length)], now = Date.now()
     db.run('INSERT INTO problem_state(id, exposures) VALUES(?,1) ON CONFLICT(id) DO UPDATE SET exposures = exposures + 1', p.id)
+    const extra = db.one('SELECT extra_percent FROM accommodations WHERE assessment_id = ? AND email = ?', asm.id, req.user.email)?.extra_percent ?? 0
     const id = db.run('INSERT INTO attempts(assessment_id, user_id, idx, lang, problem_id, seed, key, started, deadline, last_seen, consent) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-      asm.id, req.user.id, mineHere.length, b.lang, p.id, crypto.randomInt(2 ** 31), token(), now, now + asm.minutes * 60_000, now, consent).lastInsertRowid
+      asm.id, req.user.id, mineHere.length, b.lang, p.id, crypto.randomInt(2 ** 31), token(), now, now + Math.round(asm.minutes * 60_000 * (1 + extra / 100)), now, consent).lastInsertRowid
     res.status(201).json(view(db.one('SELECT * FROM attempts WHERE id = ?', id), asm))
   })
 
@@ -197,7 +220,7 @@ export function assess(db) {
     const { flags, observations } = analyse(STARTERS[a.lang], events, code, { elapsedMs: now - a.started, gap: Boolean(a.gap) || now - a.last_seen > HEARTBEAT_GAP_MS })
     let detector = null
     try {
-      const d = await review(detectorEvents(events, code.length))
+      const d = await review(detectorEvents(events, Math.max(0, code.length - STARTERS[a.lang].length)))
       detector = { score: d.score, threshold: d.threshold, above: d.above_threshold, shadow: d.shadow, evidence: d.evidence, tested_on: d.evidence_kind }
       if (d.above_threshold && !d.shadow) flags.push('The released detector scored this session above its review threshold')
     } catch { observations.push('The detector was unavailable, so this session was not scored by it') }
