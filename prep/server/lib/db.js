@@ -30,7 +30,7 @@ const MIGRATIONS = [
    CREATE TABLE webhooks(id TEXT PRIMARY KEY, ts INTEGER NOT NULL);`,
 ]
 
-export function openDb(file = process.env.DB_PATH ?? '../var/taiyaar.db') {
+export function openDb(file = process.env.DB_PATH ?? path.resolve(import.meta.dirname, '../../../var/taiyaar.db')) {
   if (file !== ':memory:') mkdirSync(path.dirname(path.resolve(file)), { recursive: true })
   const db = new DatabaseSync(file)
   db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL')
