@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { analyse, replay, detectorEvents } from '../server/lib/replay.js'
+import { leakSignal } from '../server/lib/leaks.js'
 import { similarity, SIMILAR } from '../server/lib/similarity.js'
 import { check, limit, resetLimits, Refuse } from '../server/lib/security.js'
 
@@ -20,6 +21,8 @@ test('paste, injection, robotic rhythm, gaps and mismatched code are flagged', (
   const has = (events, final, word, c = ctx) => assert.ok(analyse('', events, final, c).flags.some(f => f.includes(word)), word)
   has([{ t: 1, k: 'edit', p: 0, d: 0, s: code, v: 'paste' }], code, 'paste')
   has([{ t: 1, k: 'edit', p: 0, d: 0, s: code, v: 'other' }], code, 'no paste or key press')
+  const spoken = analyse('', [{ t: 1, k: 'edit', p: 0, d: 0, s: 'for item in values add item to the running result total', v: 'other' }], 'for item in values add item to the running result total', ctx)
+  assert.deepEqual(spoken.flags, [], 'one dictated line is not a flag')
   has(type(code, () => 120), code, 'even typing')
   has(type(code, () => 20), code, 'faster')
   has(type(code, uneven), code + '#', 'does not reproduce')
@@ -53,4 +56,18 @@ test('schema refuses unknown, missing and wrongly typed fields; limits run out',
   resetLimits()
   limit('k', 2, 60); limit('k', 2, 60)
   assert.throws(() => limit('k', 2, 60), { status: 429 })
+})
+
+test('a run of backspaces reaches the detector as one deletion, as the practice recorder sends it', () => {
+  const back = [2, 1, 0].map((p, i) => ({ t: 500 + i * 100, k: 'edit', p, d: 1, s: '', v: 'key' }))
+  const d = detectorEvents([...type('abc', () => 100), ...back], 0).filter(e => e.family === 'editor')
+  assert.deepEqual(d.map(e => [e.type, e.payload.n]), [['insert', 3], ['delete', 3], ['submitted', undefined]])
+})
+
+test('leak warning: needs history, ignores noise, catches a jump in solving or speed', () => {
+  const run = (n, rate, seconds) => Array.from({ length: n }, (_, i) => ({ solved: i % 10 < rate * 10, seconds }))
+  assert.equal(leakSignal(run(30, 0.9, 100)), null, 'too little history')
+  assert.equal(leakSignal([...run(40, 0.5, 600), ...run(20, 0.6, 580)]), null)
+  assert.match(leakSignal([...run(40, 0.3, 600), ...run(20, 0.9, 600)]), /solved 90%/)
+  assert.match(leakSignal([...run(40, 1, 600), ...run(20, 1, 120)]), /half the usual time/)
 })

@@ -42,6 +42,26 @@ export default function Recruiter() {
         <tbody>{rows.map(r => <tr key={r.id}><td>{r.email}</td><td>{r.problem_id} ({r.lang})</td><td>{r.passed === null ? 'in progress' : `${r.passed}/${r.total}`}</td><td>{r.flags ?? ''}</td><td>{r.decision?.decision.replace('_', ' ') ?? ''}</td>
           <td><button onClick={() => setOpen(r.id)}>Review</button></td></tr>)}</tbody></table> : <p>No answers yet.</p>)}
       {open && <Attempt key={open} id={open} />}
+      {me.role === 'admin' && <Problems />}
+      {msg && <p className="bad" role="alert">{msg}</p>}
+    </>
+  )
+}
+
+type Problem = { id: string; exposures: number; retired: boolean; submitted: number; leak: string | null }
+function Problems() {
+  const [list, setList] = useState<Problem[]>([])
+  const [msg, setMsg] = useState('')
+  const load = () => api<Problem[]>('/problems').then(setList, e => setMsg(e.message))
+  useEffect(() => { load() }, [])
+  return (
+    <>
+      <h2>Question bank</h2>
+      <p className="small muted">A leak warning compares the last 20 submissions with earlier ones, so it needs at least 40. You decide whether to retire a question.</p>
+      <table><thead><tr><th>Question</th><th>Shown</th><th>Submitted</th><th>Leak warning</th><th /></tr></thead>
+        <tbody>{[...list].sort((a, b) => Number(Boolean(b.leak)) - Number(Boolean(a.leak)) || b.exposures - a.exposures).map(p =>
+          <tr key={p.id}><td>{p.id}{p.retired && <span className="chip no">retired</span>}</td><td>{p.exposures}</td><td>{p.submitted}</td><td>{p.leak ?? ''}</td>
+            <td><button onClick={async () => { try { await api(`/problems/${p.id}/retire`, { retired: !p.retired }); load() } catch (e) { setMsg((e as Error).message) } }}>{p.retired ? 'Restore' : 'Retire'}</button></td></tr>)}</tbody></table>
       {msg && <p className="bad" role="alert">{msg}</p>}
     </>
   )
@@ -83,7 +103,7 @@ function Attempt({ id }: { id: number }) {
         {r.flags.length ? <ul>{r.flags.map((f: string) => <li key={f}>{f}</li>)}</ul> : <p>None. That does not show the work was unaided.</p>}
         <h3>Context (unvalidated, not reasons on their own)</h3>
         <ul>{r.observations.map((f: string) => <li key={f}>{f}</li>)}{r.similar.map((s: any) => <li key={s.attempt}>Similar to attempt {s.attempt}: {Math.round(s.similarity * 100)}%</li>)}</ul>
-        {r.detector && <p className="small">Released detector: score {r.detector.score.toFixed(3)}, review threshold {r.detector.threshold.toFixed(3)} (tested on {r.detector.tested_on} data only).</p>}
+        {r.detector && <p className="small">Released detector: score {r.detector.score.toFixed(3)}, review threshold {r.detector.threshold.toFixed(3)} (tested on {r.detector.tested_on} data only). Not used for flags: it marked 15–40% of simulated honest editing sessions.</p>}
       </>}
       <h3>How the code developed</h3>
       <input type="range" min={0} max={edits.length} value={at} aria-label="Replay position" onChange={e => setStep(Number(e.target.value))} />

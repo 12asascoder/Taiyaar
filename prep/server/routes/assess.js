@@ -7,6 +7,7 @@ import { runCode, backend, LANGS, Unavailable } from '../lib/sandbox.js'
 import { PROBLEMS, byId, hiddenTests, sameOutput } from '../problems.js'
 import { analyse, detectorEvents } from '../lib/replay.js'
 import { similarity, SIMILAR } from '../lib/similarity.js'
+import { leakSignal } from '../lib/leaks.js'
 import { review } from '../lib/engine.js'
 import { sign, ats } from '../lib/providers.js'
 
@@ -115,7 +116,11 @@ export function assess(db) {
   })
   r.get('/problems', admin, (_req, res) => {
     const state = new Map(db.all('SELECT * FROM problem_state').map(s => [s.id, s]))
-    res.json(PROBLEMS.map(p => ({ id: p.id, exposures: state.get(p.id)?.exposures ?? 0, retired: Boolean(state.get(p.id)?.retired) })))
+    const done = db.all("SELECT problem_id, started, submitted, result FROM attempts WHERE result IS NOT NULL ORDER BY submitted")
+    res.json(PROBLEMS.map(p => {
+      const mine = done.filter(a => a.problem_id === p.id).map(a => { const r = JSON.parse(a.result); return { solved: r.passed === r.total, seconds: (a.submitted - a.started) / 1000 } })
+      return { id: p.id, exposures: state.get(p.id)?.exposures ?? 0, retired: Boolean(state.get(p.id)?.retired), submitted: mine.length, leak: leakSignal(mine) }
+    }))
   })
   r.post('/problems/:id/retire', admin, (req, res) => {
     if (!byId.has(req.params.id)) notFound()
@@ -222,7 +227,8 @@ export function assess(db) {
     try {
       const d = await review(detectorEvents(events, Math.max(0, code.length - STARTERS[a.lang].length)))
       detector = { score: d.score, threshold: d.threshold, above: d.above_threshold, shadow: d.shadow, evidence: d.evidence, tested_on: d.evidence_kind }
-      if (d.above_threshold && !d.shadow) flags.push('The released detector scored this session above its review threshold')
+      // Context, not a flag: on position-level editing it marks many honest simulated sessions (see README).
+      if (d.above_threshold) observations.push('The released detector scored this session above its threshold. It is not reliable for assessment sessions, so this is not a flag')
     } catch { observations.push('The detector was unavailable, so this session was not scored by it') }
     const owner = db.one('SELECT owner_id FROM assessments WHERE id = ?', a.assessment_id).owner_id
     const similar = db.all(`SELECT t.id, t.code FROM attempts t JOIN assessments s ON s.id = t.assessment_id WHERE s.owner_id = ? AND t.problem_id = ?

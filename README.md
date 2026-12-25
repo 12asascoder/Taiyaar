@@ -4,7 +4,7 @@
 
 ```bash
 cd prep && npm start      # builds and serves http://localhost:8710
-cd prep && npm test       # 40 tests: scorer, delivery, server, assessments, sandbox attacks
+cd prep && npm test       # 47 tests: scorer, delivery, server, assessments, sandbox attacks
 ```
 
 Details: `prep/README.md` (what each part does) and `docs/prep/DESIGN.md` (design and rules).
@@ -74,6 +74,49 @@ flowchart TD
   P --> H
 ```
 
+## Assessment integrity
+
+A flag is evidence for a person, never a verdict. Nothing is rejected automatically.
+
+```mermaid
+flowchart LR
+  E[Signed edit log] --> R[Replay: does it rebuild the submitted code?]
+  R --> F[Flags: paste, injected block, impossible or robotic typing, silent gap]
+  R --> P[Process check: did the code develop like working it out?]
+  R --> D[Released detector]
+  C[Submitted code] --> S[Similarity to other candidates]
+  S --> F
+  P --> X[Context]
+  D --> X
+  F --> H([A named person decides])
+  X --> H
+  H -.follow-up questions and a changed requirement.- Q[Candidate explains]
+```
+
+**Measured on simulated sessions only** (1,000 held-out sessions per row; honest rows are false-positive rates, the rest are recall). Rebuild with `cd prep && node study/process_eval.mjs`, which prints the 95% intervals.
+
+| Simulated session | Replay rules (raise a flag) | Released detector (context only) | Process check (context only) |
+|---|---|---|---|
+| Honest, typical | 0.0% | 20.0% | 0.0% |
+| Honest, writes straight through | 0.0% | 14.5% | 1.1% |
+| Honest, slow | 0.0% | 40.0% | 0.0% |
+| Honest, dictation | 0.0% | 0.0% | 0.0% |
+| Honest, long pauses | 0.0% | 35.0% | 0.0% |
+| Pasted answer | 100% | 100% | 0.0% |
+| Injected block | 100% | 0.0% | 0.0% |
+| Retyped copy | 0.0% | 25.0% | 6.0% |
+| Retyped, then edited | 0.0% | 40.0% | 1.0% |
+| Retyped with human-like timing | 0.0% | 5.8% | 0.9% |
+| Imitates revision (knows the checks) | 0.0% | 20.5% | 0.0% |
+
+Read this before relying on any of it:
+- **Retyping a copied answer is still mostly undetected.** The new process check catches about 6% of plain retyping and about 1% of better disguises.
+- **The released detector does not transfer to assessment sessions.** It was released at 0.85% false positives on its own simulator, but marks 15–40% of honest ones here. It is shown to the reviewer and no longer raises a flag. Practice mode still shows the learner its score.
+- The two simulators disagree, and both were written inside this project. Only consented sessions from real people can settle it.
+- The process check was fitted on honest sessions only (never on cheating, per D-032).
+- Code similarity and the question leak warning have no measured rates.
+- The face anomaly tier still fails, and stays off: a fair test needs consented continuous recordings.
+
 ## Deploy
 
 Only the Taiyaar app is deployable. The [Dockerfile](Dockerfile) ships the app and one detector, and leaves out the reference host, the attack simulator, recordings and the non-commercial face weights.
@@ -97,7 +140,7 @@ From public comparison articles read on 2026-12-25, mostly third-party and not c
 | Copy-paste, tab-switch and typing-pattern signals | Yes |
 | A person reviews flags | Yes, by design |
 | Code similarity between candidates | Yes, unvalidated |
-| Rotating questions and watching for leaks | Partial: variants, exposure counts and retiring; no web monitoring |
+| Rotating questions and watching for leaks | Partial: variants, exposure counts, solve-rate warning and retiring; no web monitoring |
 | Screen sharing, screenshots, lockdown app | Partial: notices when sharing stops; **no screen capture or lockdown** |
 | Webcam face checks during a test | **Missing**: snapshots for a person only |
 | Government ID verification | **Missing**: adapter with a fake |
@@ -117,7 +160,7 @@ Some of these conflict with the project's rules (own models only, no emotion inf
 **1. Prototype**
 - [x] Engine phases 0 to 7 built (see [Phase summary](#phase-summary))
 - [x] Taiyaar app: lessons, system design, technical round, interview room
-- [x] Automated tests: 98 engine, 40 app
+- [x] Automated tests: 98 engine, 47 app
 
 **2. Public practice app**
 - [x] Navigation, interview, editor, phone layout and error-leak bugs fixed

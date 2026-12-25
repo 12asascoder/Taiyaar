@@ -6,12 +6,12 @@ No system is cheat-proof. A flag is evidence for a person, never a verdict. Path
 
 | Threat | Controls | Remaining risk |
 |---|---|---|
-| Paste, drop, injected or auto-typed code | Edit log replayed on the server; large inserts, speed, even timing, no revision (`lib/replay.js`); released detector | Scripts that imitate human timing |
-| Retyping a copied answer | Replay observations (unvalidated); follow-up questions and a live requirement change (`routes/assess.js`) | **High.** Scripted variants are caught about 7% in simulation; the new observations are unvalidated |
+| Paste, drop, injected or auto-typed code | Edit log replayed on the server; large inserts, speed, even timing, no revision (`lib/replay.js`); released detector as context | Scripts that imitate human timing |
+| Retyping a copied answer | Replay observations (unvalidated); follow-up questions and a live requirement change (`routes/assess.js`) | **High.** The process check catches about 6% of plain retyping and 1% of disguises in simulation; someone who imitates revision is missed |
 | Second device, earpiece, another person, AI overlay | Follow-ups about the candidate's own code; oral explanation by the reviewer | **High.** A browser cannot see these |
 | Tab switch, focus loss, extra monitor, screen share stopped | Logged as signals, shown to the reviewer | Innocent causes are common; a second device leaves none |
 | Impersonation, replay, virtual camera, voice proxy, deepfake | Vendor ID adapter (fake by default), random liveness prompts, snapshots for human review, virtual-camera label hint | **High.** All can be bypassed; no vendor is connected |
-| Question leaks | 40 parameterised problems, hidden tests generated on the server, one at a time, exposure counts, retire switch (`problems.js`) | The problem statement and method can still be shared |
+| Question leaks | 40 parameterised problems, hidden tests generated on the server, one at a time, exposure counts, solve-rate and speed warning, retire switch (`problems.js`, `lib/leaks.js`) | The problem statement and method can still be shared |
 | Collusion | Token fingerprints that ignore names, comments and starter code (`lib/similarity.js`) | Restructured code; short problems converge honestly |
 
 ## Tampering
@@ -43,4 +43,4 @@ No system is cheat-proof. A flag is evidence for a person, never a verdict. Path
 
 ## Fairness
 
-Slow typing, screen readers, dictation, poor networks, shared rooms and low light must not count against anyone. The camera can be waived and extra time granted; no face or voice judgment is automated. Some flags can hit honest people: dictation and assistive technology insert text without key presses, pasting one's own code is a paste, and a lost connection is a heartbeat gap. The released detector's false-positive rate is 0.85% [0.68, 1.07] on simulated sessions (fast experts 0.99%). There is **no measured false-positive rate on real people**, and none for replay flags or similarity.
+Slow typing, screen readers, dictation, poor networks, shared rooms and low light must not count against anyone. The camera can be waived and extra time granted; no face or voice judgment is automated. Some flags can hit honest people: dictation and assistive technology insert text without key presses, pasting one's own code is a paste, and a lost connection is a heartbeat gap. On simulated position-level sessions the released detector marks 15–40% of honest ones, so it is context only in assessments. There is **no measured false-positive rate on real people** for any signal.

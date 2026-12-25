@@ -259,3 +259,13 @@ test('accommodation gives extra time; hostile strings stay data', async () => {
     assert.equal(s.data.validated, false)
   }
 })
+
+test('only an admin sees the question bank and retires a question', async () => {
+  assert.equal((await recruiter.get('/api/problems')).status, 403)
+  const admin = await signUp('admin@example.com', 'admin')
+  const list = (await admin.get('/api/problems')).data
+  assert.equal(list.length, 40)
+  assert.ok(list.some(p => p.submitted > 0))
+  assert.equal((await admin.post('/api/problems/sum/retire', { retired: true })).status, 200)
+  assert.ok((await admin.get('/api/problems')).data.find(p => p.id === 'sum').retired)
+})
