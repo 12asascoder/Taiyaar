@@ -1,12 +1,14 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
+import { signIn, anonymous } from './signin.js'
 
 const PORT = 8799, base = `http://localhost:${PORT}`
 let proc
 before(async () => {
-  proc = spawn(process.execPath, ['server/index.js'], { env: { ...process.env, PORT: String(PORT) } })
+  proc = spawn(process.execPath, ['server/index.js'], { env: { ...process.env, PORT: String(PORT), DB_PATH: ':memory:' } })
   await new Promise((ok, bad) => { proc.stdout.on('data', ok); proc.on('exit', bad) })
+  await signIn(base)
 })
 after(() => proc.kill())
 
@@ -73,4 +75,12 @@ test('demo tasks are private to each browser', async () => {
   assert.equal((await (await fetch(base + '/api/demo/tasks', { headers: h('b') })).json()).length, 0)
   assert.equal((await (await fetch(base + '/api/demo/tasks', { headers: h('a') })).json()).length, 1)
   assert.equal((await fetch(base + '/healthz')).status, 200)
+})
+
+test('the API refuses anyone who is not signed in, and cross-site writes', async () => {
+  for (const [method, path] of [['GET', '/api/interview/tracks'], ['POST', '/api/interview/score'], ['POST', '/api/engine/coding-review'],
+    ['GET', '/api/demo/tasks'], ['POST', '/api/repo'], ['POST', '/api/transcribe'], ['POST', '/api/practice/run']])
+    assert.equal((await anonymous(base + path, { method })).status, 401, path)
+  assert.equal((await fetch(base + '/api/repo', { method: 'POST', headers: { Origin: 'https://evil.example' } })).status, 403)
+  assert.equal((await anonymous(base + '/api/config')).status, 200)
 })

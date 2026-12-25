@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import crypto from 'node:crypto'
 import { score } from '../shared/scorer.js'
 import { openDb } from './lib/db.js'
-import { headers, limit, sameOrigin, Refuse } from './lib/security.js'
+import { headers, limit, sameOrigin, signedIn, Refuse } from './lib/security.js'
 import * as asr from './lib/asr.js'
 import { questionsFor } from './lib/repo.js'
 import { review } from './lib/engine.js'
@@ -26,7 +26,10 @@ app.post('/api/pay/webhook', ...paymentWebhook(db)) // signature-authenticated; 
 app.use(express.json({ limit: '1mb' }))
 app.get('/healthz', (_req, res) => res.json({ ok: true }))
 app.get('/api/config', async (_req, res) => res.json({ contact: process.env.CONTACT_EMAIL ?? null, speechToText: await asr.available() }))
-// Practice is anonymous, so this is limited by address; one answer of up to about five minutes per request.
+// Everything below needs a signed-in user, except signing in and the two things shown before it.
+const gate = signedIn(db), OPEN = /^\/(auth\/|config$)/
+app.use('/api', (req, res, next) => OPEN.test(req.path) ? next() : gate(req, res, next))
+// one answer of up to about five minutes per request
 app.post('/api/transcribe', (req, _res, next) => { sameOrigin(req); limit(`asr:${req.ip}`, 30, 600); next() }, express.raw({ type: 'audio/wav', limit: '10mb' }),
   async (req, res) => res.json({ text: await asr.transcribe(req.body) }))
 process.on('exit', asr.stop)
@@ -49,7 +52,7 @@ app.post('/api/interview/score', (req, res) => {
   res.json(score(q, answer.slice(0, 8000)))
 })
 
-// Practice review by the released detector (timing and sizes only, no code text). Anonymous by design, so limited by address.
+// Practice review by the released detector (timing and sizes only, no code text).
 app.post('/api/engine/coding-review', async (req, res) => {
   limit(`review:${req.ip}`, 20, 600)
   const events = req.body?.events

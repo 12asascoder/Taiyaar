@@ -43,9 +43,29 @@ export default function Interview() {
   )
 }
 
-function SettingsList({ s, set }: { s: Settings; set: (s: Settings) => void }) {
+function useServerStt() {
   const [server, setServer] = useState(false)
   useEffect(() => { fetch('/api/config').then(r => r.json()).then(c => setServer(Boolean(c.speechToText))).catch(() => {}) }, [])
+  return server
+}
+
+// Without speech-to-text the words cannot be scored, so say so up front and offer it in one press.
+function SttChoice({ set }: { set: (source: TranscriptSource) => void }) {
+  const server = useServerStt()
+  if (!server && !transcriptSupported) return <p className="small bad">No speech-to-text is available here, so only your delivery can be scored.</p>
+  return (
+    <div className="notice small">
+      <p>To get feedback on <b>what</b> you say, turn on speech-to-text. {server ? 'Taiyaar’s runs on this server and deletes the audio at once.' : 'Your browser’s may send audio to the browser’s provider.'}</p>
+      <div className="row">
+        {server && <button className="primary" onClick={() => set('server')}>Use Taiyaar’s speech-to-text</button>}
+        {transcriptSupported && <button onClick={() => set('browser')}>Use my browser’s</button>}
+      </div>
+    </div>
+  )
+}
+
+function SettingsList({ s, set }: { s: Settings; set: (s: Settings) => void }) {
+  const server = useServerStt()
   return (
     <div className="settings">
       <label><input type="checkbox" checked={s.camera} onChange={e => set({ ...s, camera: e.target.checked })} /> Show my camera. It is a self-view only, so the interview feels real: nothing is recorded, sent or analysed.</label>
@@ -185,6 +205,8 @@ function Room({ track, settings: s, setSettings, onExit }: { track: Track; setti
             {phase === 'code' && !codeOpen && <button className="primary" onClick={() => setCodeOpen(true)}>Open the editor</button>}
             {phase === 'code-done' && <button className="pill" onClick={() => setPhase('done')}>Finish interview</button>}
           </div>
+          {s.mic && s.transcript === 'off' && (phase === 'intro' || (phase === 'feedback' && !current?.score.points.length)) &&
+            <SttChoice set={source => { setSettings({ ...s, transcript: source }); if (phase === 'feedback') { setCurrent(null); setPhase('ask') } }} />}
           <span className={'status' + (r.recording ? ' live' : '')}><span className="dots" aria-hidden />{status}</span>
           {r.recording && (r.text || r.interim) && <p className="heard">{r.text} <span className="muted">{r.interim}</span></p>}
           {!s.mic && phase === 'ask' && <p className="small bad">The microphone is off in settings. This interview is answered out loud.</p>}

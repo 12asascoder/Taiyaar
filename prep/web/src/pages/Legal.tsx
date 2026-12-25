@@ -5,9 +5,9 @@ export function Privacy() {
     <>
       <h1>Privacy</h1>
       <p className="notice">Draft for legal review. Not approved by a lawyer.</p>
-      <h2>Practice mode (default, no account)</h2>
+      <h2>Practice mode (default)</h2>
       <ul>
-        <li>History stays in this browser. The server stores nothing about you.</li>
+        <li>You sign in to use the app. We store your email, a password hash and your progress (what you solved and finished, and your practice code). It is removed from this browser when you sign out.</li>
         <li>Answer text is sent to be scored and is not kept. Coding reviews send typing timing and sizes, not code.</li>
         <li>The camera is a self-view. Audio is measured on your device. Speech-to-text is off unless you choose it. Taiyaar’s option sends the recorded answer to this server, which turns it into text and deletes the audio at once. The browser’s option may send audio to the browser’s own provider.</li>
         <li>If you paste a GitHub link, this server reads that public repository from GitHub to write questions. It is not stored, and your typed answers are checked in your browser.</li>

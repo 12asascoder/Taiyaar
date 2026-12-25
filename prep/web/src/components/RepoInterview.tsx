@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { score } from '../../../shared/scorer.js'
 import NextStep from './NextStep'
+import { finishedRepo } from '../lib/profile'
 
 type Q = { id: string; text: string; tip: string; followup: string; kind: string; points: { id: string; label: string; followup: string; phrases: string[] }[] }
 
@@ -41,7 +42,7 @@ export default function RepoInterview() {
         <details className="tip"><summary>Tip</summary>{q.tip}</details>
         <textarea rows={6} value={answer} onChange={e => setAnswer(e.target.value)} aria-label="Your answer" style={{ width: '100%' }} />
         <div className="row">
-          <button className="primary" disabled={!answer.trim()} onClick={() => setResult(score(q, answer))}>Check my answer</button>
+          <button className="primary" disabled={!answer.trim()} onClick={() => { setResult(score(q, answer)); if (k + 1 === repo.questions.length) finishedRepo(repo.name) }}>Check my answer</button>
           {k + 1 < repo.questions.length && <button className="ghost" onClick={() => { setK(k + 1); setAnswer(''); setResult(null) }}>Next question</button>}
         </div>
         {result && <div>

@@ -22,10 +22,28 @@ export function useMe() {
   return { me, reload }
 }
 
-const SYNCED = /^(solved|quiz|interviews|dark|lesson:[\w/.-]{1,120}(:pre)?|code:[\w-]{1,60}|lang|demo:tasks)$/
+const SYNCED = /^(solved|quiz|interviews|dark|lesson:[\w/.-]{1,120}(:pre)?|code:[\w-]{1,60}|lang|repos|systems|demo:tasks)$/
 const merge = (server: any, local: any) => Array.isArray(local) && Array.isArray(server)
   ? [...new Map([...server, ...local].map(x => [JSON.stringify(x), x])).values()]
   : local && server && typeof local === 'object' && typeof server === 'object' ? { ...server, ...local } : local ?? server
+
+/** Removes saved progress from this browser, so the next person to sign in here does not inherit it. */
+export function clearLocal() {
+  for (const k of Object.keys(localStorage)) if (k.startsWith('taiyaar:') && k !== 'taiyaar:dark') localStorage.removeItem(k)
+}
+/** Progress saved by someone else is dropped; progress from before sign-in was required goes to the first account. */
+export async function claim(email: string) {
+  const owner = localStorage.getItem('taiyaar:owner')
+  if (owner && owner !== email) clearLocal()
+  localStorage.setItem('taiyaar:owner', email)
+  await syncProgress().catch(() => {})
+}
+export async function signOut() {
+  await syncProgress().catch(() => {})
+  await api('/auth/logout', {})
+  clearLocal()
+  location.assign('/')
+}
 
 /** Two-way merge of practice history with the account. This browser wins a conflict. */
 export async function syncProgress() {

@@ -77,7 +77,7 @@ export function account(db) {
   r.get('/progress', user, (req, res) => res.json(JSON.parse(db.one('SELECT data FROM progress WHERE user_id = ?', req.user.id)?.data ?? '{}')))
   r.put('/progress', user, (req, res) => {
     const data = req.body
-    const allowed = k => /^(solved|quiz|interviews|dark|lesson:[\w/.-]{1,120}(:pre)?|code:[\w-]{1,60}|lang|demo:tasks)$/.test(k)
+    const allowed = k => /^(solved|quiz|interviews|dark|lesson:[\w/.-]{1,120}(:pre)?|code:[\w-]{1,60}|lang|repos|systems|demo:tasks)$/.test(k)
     if (!data || typeof data !== 'object' || Array.isArray(data) || !Object.keys(data).every(allowed) || JSON.stringify(data).length > 200_000) throw new Refuse(400, 'invalid progress')
     db.run('INSERT INTO progress VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data', req.user.id, JSON.stringify(data))
     res.status(204).end()

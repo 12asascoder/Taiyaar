@@ -89,5 +89,14 @@ export const requireUser = (db, ...roles) => (req, _res, next) => {
   next()
 }
 
+/** Gate for the whole API: a session, and writes only from our own pages (the cookie is SameSite=Strict too). */
+export const signedIn = db => {
+  const session = requireUser(db)
+  return (req, res, next) => {
+    sameOrigin(req)
+    session({ __proto__: req, method: 'GET' }, res, () => next())
+  }
+}
+
 export const audit = (db, userId, action, target = null) =>
   db.run('INSERT INTO audit(ts, user_id, action, target) VALUES(?,?,?,?)', Date.now(), userId, action, target === null ? null : String(target))

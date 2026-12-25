@@ -215,9 +215,9 @@ What still needs a person is in [BLOCKED.md](BLOCKED.md); threats and remaining 
 | System design | Building blocks, then TinyURL with a slider from 100 to 50 million users that changes the architecture and the traffic estimates |
 | Technical round | 8 timed coding problems run against real tests in the browser, with hints and approaches; a concepts quiz |
 | Interview round | A full-screen, voice-only interview room (below) |
-| Practice languages | Technical problems in JavaScript (in the browser), or Python, Java and C++ (server sandbox, sign-in needed) |
+| Practice languages | Technical problems in JavaScript (in the browser), or Python, Java and C++ (server sandbox) |
 | Your own project | Paste a public GitHub link and answer questions about its parts, dependencies and files (rule-based, not an AI model) |
-| Account (optional) | Progress across devices, data export and deletion |
+| Profile | Completion status for every activity, progress across devices, data export and deletion |
 | Coaching (signed in) | Questions picked from a résumé or job description, and booking a human interviewer |
 
 ## The interview room
@@ -226,7 +226,7 @@ What still needs a person is in [BLOCKED.md](BLOCKED.md); threats and remaining 
 - **Feedback and follow-ups** come from our own coverage model. It checks whether the answer covered the question's key points, checks the STAR structure, and asks a follow-up about what was missed. Delivery feedback (pace, pauses, time to first word) is measured on the device.
 - **Coding environment.** An editor opens inside the room, on demand or as the last round of the technical tracks. When you submit, the Taiyaar Agent engine's trained integrity detector reviews the session through `tools/taiyaar_engine.py`. It receives only typing timing, paste sizes and switches away from the window, never your code. It describes what it saw and never decides anything.
 - **Camera:** a self-view only, so the room feels real. Nothing is recorded, sent or analysed.
-- **Privacy:** without an account, practice history stays in the browser and the server keeps nothing about learners.
+- **Sign-in:** the app needs an account. Progress is stored with it, and the Profile page shows what is completed and what is left.
 
 **Exceptions to "own models only", all opt-in and off by default:**
 - Taiyaar's speech-to-text (D-067), built on the third-party `distil-whisper/distil-small.en` model. The answer is sent to our server, transcribed there and deleted. It appears only when the server has the library and model installed (below).
@@ -330,7 +330,7 @@ Studies (each writes JSON to `results/`): `studies/phase2_recovery.py`, `phase2_
 
 ## Records
 
-- Decision log: `docs/decision_log.md` (D-001 to D-067).
+- Decision log: `docs/decision_log.md` (D-001 to D-068).
 - Model cards: `docs/model_cards/`.
 - Datasheets: `docs/datasheets/`.
 - Dataset registry: `data/registry.json`.

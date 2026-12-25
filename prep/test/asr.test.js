@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdtempSync, writeFileSync, readdirSync, rmSync } from 'node:fs'
 import os from 'node:os'
+import { signIn } from './signin.js'
 import path from 'node:path'
 
 const dir = mkdtempSync(path.join(os.tmpdir(), 'asr-test-')), fake = path.join(dir, 'fake.py'), PORT = 8796
@@ -19,6 +20,7 @@ let proc
 before(async () => {
   proc = spawn(process.execPath, ['server/index.js'], { env: { ...process.env, PORT: String(PORT), DB_PATH: ':memory:', ASR_SCRIPT: fake, ASR: 'on', TMPDIR: dir } })
   await new Promise((ok, bad) => { proc.stdout.on('data', ok); proc.on('exit', bad) })
+  await signIn(`http://localhost:${PORT}`)
 })
 after(() => { proc.kill(); rmSync(dir, { recursive: true, force: true }) })
 

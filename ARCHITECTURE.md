@@ -14,7 +14,7 @@
 
 ## Two modes
 
-- **Practice (default):** anonymous. Code runs in a browser worker with its own no-network CSP. Nothing is stored about the learner on the server.
+- **Practice (default):** sign-in required. JavaScript runs in a browser worker with its own no-network CSP; Python, Java and C++ run in the server sandbox. Progress is stored with the account.
 - **Assessment (opt-in, signed in):** the server picks the problem and variant, keeps the hidden tests and the clock, runs code in the sandbox and keeps a signed event log. A person reviews every flag.
 
 ## Data flow (assessment)

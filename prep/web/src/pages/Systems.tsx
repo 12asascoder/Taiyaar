@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BLOCKS, TINYURL, estimate } from '../content/systems'
+import { useStored } from '../lib/progress'
+import NextStep from '../components/NextStep'
 
 const fmt = (n: number) => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + ' million' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + 'k' : Math.round(n).toString()
 const rate = (n: number) => n < 1 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : fmt(n)
 
 export default function Systems() {
+  const [done, setDone] = useStored('systems', false)
   const [exp, setExp] = useState(2)            // users = 10^exp, 100 .. 50 million
   const users = Math.min(5e7, Math.round(10 ** exp))
   const stage = TINYURL.stages.find(s => users <= s.upTo) ?? TINYURL.stages[TINYURL.stages.length - 1]
@@ -39,6 +42,7 @@ export default function Systems() {
       <h2>Say it in the interview</h2>
       <ol><li>Clarify requirements and scale (users, reads vs writes, latency).</li><li>Estimate traffic and storage (the numbers above).</li>
         <li>Draw the simplest design that works.</li><li>Find the bottleneck at the next 10× and fix only that.</li><li>Discuss trade-offs: consistency, cost, failure.</li></ol>
+      {done ? <NextStep after="lesson" /> : <button className="primary" onClick={() => setDone(true)}>Mark system design complete</button>}
     </>
   )
 }
