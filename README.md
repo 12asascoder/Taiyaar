@@ -86,6 +86,8 @@ Any host that runs a Docker image works: set `PORT` if it needs a different one.
 
 **The reference host and `/record` must not be put on the internet:** they have no login.
 
+**Assessment mode** needs Docker for its sandbox and a persistent disk (`DB_PATH`); the single container above has neither a sandbox nor, on free plans, a disk. Grant roles on the server with `node server/admin.js role <email> recruiter`. Settings: `CONTACT_EMAIL`, `PROCTOR_KEY` (32 random bytes, base64), `PAYMENT_WEBHOOK_SECRET`, `ATS_WEBHOOK_URL`, `ATS_WEBHOOK_SECRET`, `RETENTION_DAYS`, `RETENTION_BY_REGION`, `TRUST_PROXY`.
+
 ## Compared with industry products
 
 From public comparison articles read on 2026-12-25, mostly third-party and not checked against the vendors. "Missing" means not in this repository.
@@ -94,17 +96,17 @@ From public comparison articles read on 2026-12-25, mostly third-party and not c
 |---|---|
 | Copy-paste, tab-switch and typing-pattern signals | Yes |
 | A person reviews flags | Yes, by design |
-| Code similarity between candidates | Partial: simulated only |
-| Rotating questions and watching for leaks | Partial: rotation model, no web monitoring |
-| Full-screen sharing, screenshots, lockdown or desktop app | **Missing** |
-| Webcam face checks (none, multiple) during a test | **Missing**: anomaly tier fails |
-| Government ID verification | **Missing** |
-| Questions generated from a résumé or job description | **Missing**: fixed bank of 15 |
-| Answer quality scoring | **Missing**: checks key points only |
-| Accounts, progress across devices, payments | **Missing**: history stays in one browser |
-| Many coding languages and a large problem bank | **Missing**: JavaScript, 8 problems |
-| Recruiter dashboard and applicant-tracking integrations | **Missing**: reference host only |
-| Human mock interviewers | **Missing** |
+| Code similarity between candidates | Yes, unvalidated |
+| Rotating questions and watching for leaks | Partial: variants, exposure counts and retiring; no web monitoring |
+| Screen sharing, screenshots, lockdown app | Partial: notices when sharing stops; **no screen capture or lockdown** |
+| Webcam face checks during a test | **Missing**: snapshots for a person only |
+| Government ID verification | **Missing**: adapter with a fake |
+| Questions from a résumé or job description | Partial: matches a fixed skill list |
+| Answer quality scoring | Partial: checks key points, unvalidated |
+| Accounts, progress across devices, payments | Accounts and sync yes; **payments test-mode only** |
+| Many coding languages and a large problem bank | Python, JavaScript, Java, C++; 40 assessment problems |
+| Recruiter dashboard and applicant-tracking integrations | Dashboard and one signed webhook |
+| Human mock interviewers | Booking only; no call or payment |
 
 Sources: [platform comparison](https://prachub.com/resources/codesignal-vs-hackerrank-for-candidates-scoring-proctoring-question-formats-and-score-reports), [what interview platforms monitor](https://extrabrain.app/blog/what-interview-platforms-monitor/), [mock interview tools](https://four-leaf.ai/blog/best-mock-interview-platforms-2026), [with sources](https://thita.ai/blog/interview/best-ai-mock-interview-tools).
 
@@ -115,16 +117,18 @@ Some of these conflict with the project's rules (own models only, no emotion inf
 **1. Prototype**
 - [x] Engine phases 0 to 7 built (see [Phase summary](#phase-summary))
 - [x] Taiyaar app: lessons, system design, technical round, interview room
-- [x] Automated tests: 96 engine, 14 app
+- [x] Automated tests: 98 engine, 40 app
 
 **2. Public practice app**
 - [x] Navigation, interview, editor, phone layout and error-leak bugs fixed
-- [x] Docker image definition, health check, per-visitor demo data, review concurrency cap
-- [ ] CI green on GitHub, including the image build
+- [x] Docker image definition, health check, smoke test, privacy and contact pages
+- [x] Accounts, assessment mode, sandbox and signed event log ([progress](PROGRESS.md))
+- [ ] CI green on GitHub for the latest commits, including the image and Docker sandbox
 - [ ] Deployed to a public URL and checked there
-- [ ] Privacy notice and contact page
 - [ ] Speaking, camera and microphone checked on real laptops and phones
 - [ ] Repository licence chosen; visibility confirmed
+
+What still needs a person is in [BLOCKED.md](BLOCKED.md); threats and remaining risk in [THREATS.md](THREATS.md).
 
 **3. Evidence** ([collection plan](docs/collection_plan.md))
 - [x] Scoring script for red-team sessions: [redteam_eval.py](studies/redteam_eval.py)

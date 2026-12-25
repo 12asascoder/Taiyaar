@@ -50,7 +50,7 @@ Run both studies end to end. Fix what breaks. These sessions are not used as evi
 
 | Gap | Why it matters |
 |---|---|
-| Participant ID and condition live in a hand-written `labels.csv` (`studies/redteam_eval.py`) | No random assignment in the app; a typo drops a session (the script lists the missing ones) |
+| The honest-only study has no export path; study mode assigns random conditions and writes `labels.csv` | The 189 honest sessions need a small addition first |
 | Intervals are not clustered by participant, and no leaked-answer bank is loaded | Intervals read too narrow; answer-reuse cheating is under-detected |
 | `integrity_score` reads only the holdout report | No way to feed it human red-team results |
 | Recorder `load()` is used by no study | Recordings would not be measured |

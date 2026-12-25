@@ -30,6 +30,10 @@ flowchart LR
   F --> H([Recruiter decides])
 ```
 
+## Data
+
+SQLite with numbered migrations. Attempts, events and snapshots are deleted after the retention period; accounts stay until deleted. Snapshots are AES-256-GCM with `PROCTOR_KEY`. Code and other fields are **not** encrypted at rest: use an encrypted disk.
+
 ## Trust boundaries
 
 1. Browser → server: authentication, ownership, schema validation, rate limits, CSRF.

@@ -7,7 +7,7 @@ No system is cheat-proof. A flag is evidence for a person, never a verdict. Path
 | Threat | Controls | Remaining risk |
 |---|---|---|
 | Paste, drop, injected or auto-typed code | Edit log replayed on the server; large inserts, speed, even timing, no revision (`lib/replay.js`); released detector | Scripts that imitate human timing |
-| Retyping a copied answer | Replay observations; follow-up questions and a live requirement change (`routes/assess.js`) | **High.** Scripted variants are caught about 7% in simulation; the new observations are unvalidated |
+| Retyping a copied answer | Replay observations (unvalidated); follow-up questions and a live requirement change (`routes/assess.js`) | **High.** Scripted variants are caught about 7% in simulation; the new observations are unvalidated |
 | Second device, earpiece, another person, AI overlay | Follow-ups about the candidate's own code; oral explanation by the reviewer | **High.** A browser cannot see these |
 | Tab switch, focus loss, extra monitor, screen share stopped | Logged as signals, shown to the reviewer | Innocent causes are common; a second device leaves none |
 | Impersonation, replay, virtual camera, voice proxy, deepfake | Vendor ID adapter (fake by default), random liveness prompts, snapshots for human review, virtual-camera label hint | **High.** All can be bypassed; no vendor is connected |
@@ -34,6 +34,13 @@ No system is cheat-proof. A flag is evidence for a person, never a verdict. Path
 | Cost abuse | Per-user and per-address limits, run caps per attempt | Many addresses; limits are per server process |
 | Vulnerable dependencies, committed secrets | CI: `npm audit`, secret scan | Unknown vulnerabilities |
 
+## Known weaknesses
+
+- Ten wrong passwords lock an email out for 15 minutes, so someone who knows an address can lock its owner out.
+- Several accounts can harvest problems; nothing ties one person to one account.
+- The macOS development sandbox does not enforce the 256 MB limit. Production must use Docker, which does (not yet run).
+- Deleting a recruiter account deletes their assessments and candidates' attempts.
+
 ## Fairness
 
-Slow typing, screen readers, dictation, poor networks, shared rooms and low light must not count against anyone. The camera can be waived as an accommodation; no face or voice judgment is automated; timing observations never raise a flag alone. The released detector's false-positive rate is 0.85% [0.68, 1.07] on simulated sessions (fast experts 0.99%). There is **no measured false-positive rate on real people**, and none for replay observations or similarity.
+Slow typing, screen readers, dictation, poor networks, shared rooms and low light must not count against anyone. The camera can be waived and extra time granted; no face or voice judgment is automated. Some flags can hit honest people: dictation and assistive technology insert text without key presses, pasting one's own code is a paste, and a lost connection is a heartbeat gap. The released detector's false-positive rate is 0.85% [0.68, 1.07] on simulated sessions (fast experts 0.99%). There is **no measured false-positive rate on real people**, and none for replay flags or similarity.
