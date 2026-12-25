@@ -28,7 +28,9 @@ jobs:
       - run: python3 tools/secret_scan.py
       - run: npm ci && npm audit --audit-level=high
         working-directory: prep
-      - run: pip install pip-audit && pip-audit -r requirements.txt
+      # CVE-2026-137940: ImageMath crash in Pillow, no fixed release yet. ImageMath is not used here and Pillow
+      # is not in the deployed image. Remove this exception as soon as a fixed Pillow exists.
+      - run: pip install pip-audit && pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
   image:
     runs-on: ubuntu-latest   # builds and smoke-tests the image that gets deployed
     timeout-minutes: 15

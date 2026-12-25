@@ -102,7 +102,8 @@ export async function runCode(lang, source, inputs, kind = backend()) {
       for (const input of inputs) {
         const c = command(kind, lang, LANGS[lang].run(inside), dir, false)
         // wall clock allows for runtime start-up; the CPU limit is what bounds the candidate's code
-        const wallMs = (kind === 'docker' ? 3000 : 1000) + LIMITS.cpuSeconds * 1000 + (lang === 'java' ? 2000 : 0)
+        // starting a container can take seconds on a busy host; the CPU limit is what stops the candidate's code
+        const wallMs = (kind === 'docker' ? 10_000 : 1000) + LIMITS.cpuSeconds * 1000 + (lang === 'java' ? 2000 : 0)
         const r = await exec(c.argv, { input, wallMs, cwd: dir, onKill: c.onKill })
         runs.push({ stdout: r.stdout, stderr: r.stderr.replaceAll(dir, '.'), reason: r.reason })
         if (r.reason === 'time' && runs.filter(x => x.reason === 'time').length >= 2) break // do not burn the whole set
