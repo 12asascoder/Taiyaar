@@ -32,7 +32,7 @@ export default function RepoInterview() {
       <h2>Get questioned on your own project</h2>
       <p className="muted small">Paste a public GitHub repository. You get interview questions about its parts, dependencies and files. Questions come from fixed rules, not an AI model.</p>
       <form className="row" onSubmit={load}>
-        <input value={url} onChange={e => setUrl(e.target.value)} placeholder="https://github.com/owner/name" aria-label="GitHub repository link" required />
+        <input type="text" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://github.com/owner/name" aria-label="GitHub repository link" required />
         <button className="primary" disabled={busy}>{busy ? 'Reading…' : 'Ask me'}</button>
       </form>
       {err && <p className="bad small">{err}</p>}

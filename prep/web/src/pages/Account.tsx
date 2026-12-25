@@ -39,6 +39,7 @@ export default function Account() {
         {(me.role === 'recruiter' || me.role === 'admin') && <Link to="/recruiter">Recruiter dashboard</Link>}
       </div>
       <Progress />
+      <section className="card">
       <h2>Your data</h2>
       <div className="row">
         <button onClick={act(async () => `Synced ${await syncProgress()} items of progress.`)}>Sync progress</button>
@@ -47,12 +48,15 @@ export default function Account() {
         <button onClick={act(async () => (await api('/identity/check', {}), 'No identity provider is connected, so you were not verified.'))}>Check identity</button>
         <button onClick={act(async () => { await signOut(); return '' })}>Sign out</button>
       </div>
+      </section>
+      <section className="card">
       <h2>Delete account</h2>
       <p className="small">Removes your account, answers, recordings of edits and snapshots. This cannot be undone.</p>
       <div className="row">
         <input type="password" aria-label="Password to confirm deletion" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} />
         <button className="danger" disabled={password.length < 10} onClick={act(async () => { await api('/account/delete', { password }); clearLocal(); location.assign('/'); return '' })}>Delete my account</button>
       </div>
+      </section>
       {msg && <p role="status">{msg}</p>}
     </>
   )

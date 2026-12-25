@@ -28,11 +28,12 @@ def load():
 
 
 def check():
-    from huggingface_hub import snapshot_download
+    """Raises unless the library and the files the model needs are already on this machine."""
+    from huggingface_hub import try_to_load_from_cache
     import transformers  # noqa: F401
-    folder = snapshot_download(MODEL_NAME, local_files_only=True)
-    if not any(n.endswith((".safetensors", ".bin")) for n in os.listdir(folder)):
-        raise FileNotFoundError("model weights are not downloaded")
+    for name in ("config.json", "model.safetensors", "tokenizer.json", "preprocessor_config.json"):
+        if not isinstance(try_to_load_from_cache(MODEL_NAME, name), str):
+            raise FileNotFoundError(f"{name} is not downloaded")
 
 
 def main():

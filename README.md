@@ -4,7 +4,7 @@
 
 ```bash
 cd prep && npm start      # builds and serves http://localhost:8710
-cd prep && npm test       # 53 tests: scorer, delivery, server, assessments, sandbox attacks
+cd prep && npm test       # 54 tests: scorer, delivery, server, assessments, sandbox attacks
 ```
 
 Details: `prep/README.md` (what each part does) and `docs/prep/DESIGN.md` (design and rules).
@@ -172,7 +172,7 @@ Ticked means done and checked. Last updated 2026-12-25.
 **1. Prototype**
 - [x] Engine phases 0 to 7 built (see [Phase summary](#phase-summary))
 - [x] Taiyaar app: lessons, system design, technical round, interview room
-- [x] Automated tests: 98 engine, 53 app
+- [x] Automated tests: 98 engine, 54 app
 
 **2. Public practice app**
 - [x] Navigation, interview, editor, phone layout and error-leak bugs fixed
@@ -254,7 +254,7 @@ python3 -c "from huggingface_hub import snapshot_download as d; d('distil-whispe
 python3 asr/serve.py --check
 ```
 
-No output from the last command means it is ready, and the interview room then offers **Taiyaar's speech-to-text**. Set `ASR=off` to disable it. English only; not tested for accuracy here.
+No output from the last command means it is ready, and the interview room then offers **Taiyaar's speech-to-text**. Set `ASR=off` to disable it. English only. Checked once with computer-generated speech, which it transcribed correctly; accuracy on real voices and accents has not been measured. If the download stalls, run it again with `HF_HUB_DISABLE_XET=1`; it resumes.
 
 ## Behind Taiyaar: the Taiyaar Agent engine
 
@@ -326,7 +326,7 @@ Studies (each writes JSON to `results/`): `studies/phase2_recovery.py`, `phase2_
 | Fully own-model voice interview | Our own speech-to-text (to score answers without the browser transcript) and our own voice; both need licensed speech data and training |
 | Delivery feedback checked on real conditions | Consented recordings from laptop microphones and spontaneous answers |
 | Legal sign-off | Counsel on L-01 to L-12 (`docs/phase0/07_legal_review.md`) |
-| Speech-to-text tested with its real model, and on real voices | The model download below, then recordings to check accuracy across accents. The deployed image does not include it |
+| Speech-to-text accuracy on real voices | Recordings across accents. The deployed image does not include the model |
 
 ## Records
 

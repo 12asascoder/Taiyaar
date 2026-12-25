@@ -8,14 +8,15 @@ export default function Progress() {
     <>
       <h2>Your progress <span className="small muted">{done} of {all.length} completed</span></h2>
       <div className="progressbar" role="progressbar" aria-valuenow={done} aria-valuemax={all.length} aria-label="Overall completion"><div style={{ width: `${(100 * done) / all.length}%` }} /></div>
-      <div className="grid">{groups.map(g => (
+      <div className="grid two cards-top" style={{ marginTop: 20 }}>{groups.map(g => (
         <section key={g.title} className="card">
-          <h3>{g.title}</h3>
-          <p className="small muted">{g.items.filter(i => i.done).length} of {g.items.length}</p>
-          {g.items.map(i => (
-            <p key={i.label} className="small"><span className={i.done ? 'ok' : 'muted'} aria-label={i.done ? 'completed' : 'not completed'}>{i.done ? '✓' : '○'}</span>{' '}
-              <Link to={i.to}>{i.label}</Link>{i.note && <span className="muted"> · {i.note}</span>}</p>
-          ))}
+          <div className="cardhead"><h3>{g.title}</h3><span className="small muted">{g.items.filter(i => i.done).length} of {g.items.length}</span></div>
+          <ul className="list">{g.items.map(i => (
+            <li key={i.label}><Link to={i.to}>
+              <span className={'check' + (i.done ? ' on' : '')} role="img" aria-label={i.done ? 'completed' : 'not completed'}>{i.done ? '✓' : ''}</span>
+              <span>{i.label}{i.note && <small>{i.note}</small>}</span>
+            </Link></li>
+          ))}</ul>
         </section>
       ))}</div>
     </>

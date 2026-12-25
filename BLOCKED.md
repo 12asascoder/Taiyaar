@@ -19,5 +19,4 @@ Where a service is missing the app uses a local fake or refuses, and says so.
 | Face presence check during a test | No face model here is cleared for commercial use | Collect training-consented data, then `studies/face_retrain.py` | Snapshots are for human eyes only |
 | Device checks (camera, mic, phones, screen share) | Physical devices | [Checklist](docs/device_checklist.md) | Not done |
 | Pillow CVE-2026-137940 | No fixed release yet; exempted in CI (unused function, not deployed) | Upgrade and drop the exemption when one exists | Study scripts only |
-| Speech-to-text model | A new download needs your yes | `pip install transformers` and fetch `distil-whisper/distil-small.en` (README) | Room offers browser speech or none |
 | `@types/react`, `pip-audit` locally | New downloads need your yes | Say if I may | Frontend is not type-checked; audit runs in CI |

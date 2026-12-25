@@ -151,5 +151,31 @@ input[type=range] { width: 100%; accent-color: var(--accent) }
 input[type=email], input[type=password], input[type=number], input[type=datetime-local], select { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
 .notice { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--soft); }
 .example { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
-.selfview { width: 160px; border-radius: 10px; margin-top: 12px; }
+.page > .selfview, .card .selfview { width: 160px; border-radius: 10px; margin-top: 12px; } /* not the interview room's */
 section.card img { max-width: 320px; border-radius: 10px; } table { display: block; overflow-x: auto; }
+
+/* one rhythm inside every card: the card's gap spaces things, not each element's own margin */
+.card > :is(h2, h3, p, ul, ol, form, label) { margin: 0 }
+.card > h2 { font-size: 24px } .card h3 { line-height: 1.19 }
+.page > .card, .page > form.card, main > section.card { margin-block: 16px }
+.card input:not([type=checkbox], [type=range]), .card textarea { width: 100% }
+.card form.row input { flex: 1; min-width: 220px; width: auto }
+.card .row { gap: 10px } .card .badge + h3 { margin-top: -4px }
+.form { gap: 16px; margin-inline: auto } .form label { font-size: 14px; color: var(--muted) } .form .row > button { flex: 1; padding-block: 11px }
+
+/* grouped list, as in Settings: one row per item, hairline between, state on the left, chevron on the right */
+.cards-top { align-items: start }
+.list { list-style: none; margin: 6px 0 -12px; padding: 0 }
+.list li + li { border-top: 1px solid var(--line) }
+.list a { display: flex; align-items: center; gap: 12px; padding: 11px 0; color: var(--ink); font-size: 15px; line-height: 1.33 } .list a:hover { text-decoration: none; color: var(--accent) }
+.list a::after { content: '›'; margin-left: auto; color: var(--muted); font-size: 20px; line-height: 1 }
+.list small { display: block; color: var(--muted); font-size: 12px }
+.check { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 13px; color: #fff }
+.check.on { border-color: transparent; background: var(--accent) }
+.cardhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px }
+
+/* the interview room keeps the same card shape on black */
+.room :is(.fb, .codepanel, .popover, .notice) { border-radius: 18px }
+.room .fb, .room .notice { border: 0; background: #1c1c1e; padding: 20px 22px }
+.room .notice p { margin: 0 0 12px }
+.page > h1:has(+ .form) { text-align: center }
