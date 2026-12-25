@@ -4,7 +4,7 @@
 
 ```bash
 cd prep && npm start      # builds and serves http://localhost:8710
-cd prep && npm test       # 14 tests: answer scorer, delivery analyser, server endpoints, engine link
+cd prep && npm test       # 40 tests: scorer, delivery, server, assessments, sandbox attacks
 ```
 
 Details: `prep/README.md` (what each part does) and `docs/prep/DESIGN.md` (design and rules).
