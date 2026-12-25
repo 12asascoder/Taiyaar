@@ -50,9 +50,8 @@ Run both studies end to end. Fix what breaks. These sessions are not used as evi
 
 | Gap | Why it matters |
 |---|---|
-| No participant ID linking sessions | Cannot cluster intervals or honour one withdrawal across studies |
-| No condition assignment or label on `/take` sessions | Red-team sessions cannot be scored |
-| No export from `var/twin.db` to an evaluation run | No path from sessions to recall and FPR |
+| Participant ID and condition live in a hand-written `labels.csv` (`studies/redteam_eval.py`) | No random assignment in the app; a typo drops a session (the script lists the missing ones) |
+| Intervals are not clustered by participant, and no leaked-answer bank is loaded | Intervals read too narrow; answer-reuse cheating is under-detected |
 | `integrity_score` reads only the holdout report | No way to feed it human red-team results |
 | Recorder `load()` is used by no study | Recordings would not be measured |
 | Reference host listens on this Mac only | Every participant sits at this machine, or it needs hosting with authentication and HTTPS |

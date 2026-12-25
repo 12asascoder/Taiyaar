@@ -5,7 +5,7 @@ React + Express app inside Taiyaar Agent. Design: `docs/prep/DESIGN.md`.
 ```bash
 cd prep
 npm start        # builds the React app and serves it with the API on http://localhost:8710
-npm test         # 11 tests: scorer, delivery analyser, server endpoints, engine link
+npm test         # 14 tests: scorer, delivery analyser, server endpoints, engine link
 ```
 
 | Section | What works |
@@ -28,4 +28,4 @@ npm test         # 11 tests: scorer, delivery analyser, server endpoints, engine
 
 ## Privacy
 
-Practice history stays in the browser's localStorage. The server keeps only the shared demo task list, in memory.
+Practice history stays in the browser's localStorage. The server keeps only each browser's demo task list, in memory.

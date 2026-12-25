@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="How Taiyaar and the Taiyaar Agent engine work">
+<rect width="680" height="420" rx="14" fill="#ffffff"/>
+<text x="20" y="22" font-size="13" font-weight="600" fill="#0071e3">Taiyaar: practice</text>
+<text x="20" y="212" font-size="13" font-weight="600" fill="#1d7d3a">Engine: red-teaming assessments</text>
+<path id="p0" d="M180 70 H260" fill="none" stroke="#c7c7cc" stroke-width="2"/>
+<circle r="5" fill="#0071e3" opacity="0.9"><animateMotion dur="2.4s" begin="0.0s" repeatCount="indefinite"><mpath href="#p0"/></animateMotion></circle>
+<path id="p1" d="M420 60 L500 30" fill="none" stroke="#c7c7cc" stroke-width="2"/>
+<circle r="5" fill="#0071e3" opacity="0.9"><animateMotion dur="2.4s" begin="0.3s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
+<path id="p2" d="M420 80 L500 115" fill="none" stroke="#c7c7cc" stroke-width="2"/>
+<circle r="5" fill="#0071e3" opacity="0.9"><animateMotion dur="2.4s" begin="0.6s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
+<path id="p3" d="M180 260 H260" fill="none" stroke="#c7c7cc" stroke-width="2"/>
+<circle r="5" fill="#0071e3" opacity="0.9"><animateMotion dur="2.4s" begin="0.9s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
+<path id="p4" d="M420 260 H500" fill="none" stroke="#c7c7cc" stroke-width="2"/>
+<circle r="5" fill="#0071e3" opacity="0.9"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite"><mpath href="#p4"/></animateMotion></circle>
+<path id="p5" d="M580 290 C580 370 500 370 420 370" fill="none" stroke="#c7c7cc" stroke-width="2"/>
+<circle r="5" fill="#0071e3" opacity="0.9"><animateMotion dur="2.4s" begin="1.5s" repeatCount="indefinite"><mpath href="#p5"/></animateMotion></circle>
+<path id="p6" d="M260 370 C100 370 100 340 100 290" fill="none" stroke="#c7c7cc" stroke-width="2"/>
+<circle r="5" fill="#0071e3" opacity="0.9"><animateMotion dur="2.4s" begin="1.8s" repeatCount="indefinite"><mpath href="#p6"/></animateMotion></circle>
+<path id="p7" d="M580 150 V230" fill="none" stroke="#c7c7cc" stroke-width="2" stroke-dasharray="5 5"/>
+<circle r="5" fill="#0071e3" opacity="0.9"><animateMotion dur="2.4s" begin="2.1s" repeatCount="indefinite"><mpath href="#p7"/></animateMotion></circle>
+<rect x="20" y="40" width="160" height="60" rx="10" fill="#f5f5f7" stroke="#0071e3" stroke-width="1.5"/><text x="100" y="67" text-anchor="middle" font-size="14" font-weight="600" fill="#1d1d1f">Learner</text><text x="100" y="85" text-anchor="middle" font-size="11" fill="#6e6e73">browser</text>
+<rect x="260" y="40" width="160" height="60" rx="10" fill="#f5f5f7" stroke="#0071e3" stroke-width="1.5"/><text x="340" y="67" text-anchor="middle" font-size="14" font-weight="600" fill="#1d1d1f">Taiyaar server</text><text x="340" y="85" text-anchor="middle" font-size="11" fill="#6e6e73">Express API</text>
+<rect x="500" y="0" width="160" height="60" rx="10" fill="#f5f5f7" stroke="#0071e3" stroke-width="1.5"/><text x="580" y="27" text-anchor="middle" font-size="14" font-weight="600" fill="#1d1d1f">Coverage scorer</text><text x="580" y="45" text-anchor="middle" font-size="11" fill="#6e6e73">key points, STAR</text>
+<rect x="500" y="90" width="160" height="60" rx="10" fill="#f5f5f7" stroke="#8250df" stroke-width="1.5"/><text x="580" y="117" text-anchor="middle" font-size="14" font-weight="600" fill="#1d1d1f">Integrity detector</text><text x="580" y="135" text-anchor="middle" font-size="11" fill="#6e6e73">timing and sizes only</text>
+<rect x="20" y="230" width="160" height="60" rx="10" fill="#f5f5f7" stroke="#1d7d3a" stroke-width="1.5"/><text x="100" y="257" text-anchor="middle" font-size="14" font-weight="600" fill="#1d1d1f">Assessment host</text><text x="100" y="275" text-anchor="middle" font-size="11" fill="#6e6e73">reference platform</text>
+<rect x="260" y="230" width="160" height="60" rx="10" fill="#f5f5f7" stroke="#1d7d3a" stroke-width="1.5"/><text x="340" y="257" text-anchor="middle" font-size="14" font-weight="600" fill="#1d1d1f">Signed gateway</text><text x="340" y="275" text-anchor="middle" font-size="11" fill="#6e6e73">consent, audit chain</text>
+<rect x="500" y="230" width="160" height="60" rx="10" fill="#f5f5f7" stroke="#1d7d3a" stroke-width="1.5"/><text x="580" y="257" text-anchor="middle" font-size="14" font-weight="600" fill="#1d1d1f">Digital twin</text><text x="580" y="275" text-anchor="middle" font-size="11" fill="#6e6e73">items, attacks, fairness</text>
+<rect x="260" y="340" width="160" height="60" rx="10" fill="#f5f5f7" stroke="#b26a00" stroke-width="1.5"/><text x="340" y="367" text-anchor="middle" font-size="14" font-weight="600" fill="#1d1d1f">A person decides</text><text x="340" y="385" text-anchor="middle" font-size="11" fill="#6e6e73">never automatic</text>
+<text x="592" y="194" font-size="11" fill="#6e6e73">same model</text></svg>

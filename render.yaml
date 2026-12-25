@@ -1,0 +1,8 @@
+# Render.com blueprint: New > Blueprint > pick this repository. Free plan; it sleeps when idle.
+services:
+  - type: web
+    name: taiyaar
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass

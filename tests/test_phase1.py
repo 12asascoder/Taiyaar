@@ -1,4 +1,6 @@
 """Phase 1 tests. Run: python3 -m unittest discover -s tests -v"""
+import tempfile
+import os
 import json
 import threading
 import time
@@ -146,6 +148,12 @@ class GatewayHttpTests(unittest.TestCase):
         self.assertIsNone(p2.scorecard("a1"))                     # 404 for another tenant
         self.assertEqual(p2.proposals("a1"), [])
         self.assertIsNotNone(self.p1.scorecard("a1"))
+
+    def test_outbox_survives_a_host_restart(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "outbox.json")
+            Plugin("http://127.0.0.1:9", "t1", SECRET, timeout=0.5, outbox_path=path).published("a1", "warn", "me", "")
+            self.assertEqual(len(Plugin("http://127.0.0.1:9", "t1", SECRET, outbox_path=path).outbox), 1)
 
     def test_degraded_mode_and_outbox(self):
         dead = Plugin("http://127.0.0.1:9", "t1", SECRET, timeout=0.5)

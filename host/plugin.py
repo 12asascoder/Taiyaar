@@ -2,6 +2,7 @@
 results. It never blocks the host: if the twin is unreachable it reports degraded
 mode and keeps unsent events in an outbox."""
 import json
+import os
 import time
 import urllib.error
 import urllib.request
@@ -21,10 +22,14 @@ def _candidate(method):
 
 
 class Plugin:
-    def __init__(self, gateway_url, tenant_id, secret, fail_policy="warn", timeout=3):
+    def __init__(self, gateway_url, tenant_id, secret, fail_policy="warn", timeout=3, outbox_path=None):
         self.url, self.tenant_id, self.secret = gateway_url.rstrip("/"), tenant_id, secret
         self.fail_policy, self.timeout = fail_policy, timeout
-        self.outbox = []        # ponytail: in-memory outbox, lost on host restart; persist it with a real host
+        self.outbox_path = outbox_path   # unsent events survive a host restart when set
+        self.outbox = []
+        if outbox_path and os.path.exists(outbox_path):
+            with open(outbox_path) as f:
+                self.outbox = json.load(f)
         self.last_known = {}    # assessment_id -> (time, scorecard)
 
     def _call(self, method, path, body=None):
@@ -43,19 +48,30 @@ class Plugin:
         except OSError as e:
             raise TwinError(f"twin unreachable: {e}") from e
 
+    def _save_outbox(self):
+        if not self.outbox_path:
+            return
+        tmp = self.outbox_path + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump(self.outbox, f)
+        os.replace(tmp, self.outbox_path)
+
     def _event(self, kind, **fields):
         """Queue first, then deliver everything in order, so no event is lost while the twin is down.
         Resends are safe: the gateway is idempotent on event_id. A 4xx means the event itself is bad:
         it is removed so it cannot block later events, and the error is raised to the caller."""
         self.outbox.append({"event_id": uuid.uuid4().hex, "ts": time.time(), "kind": kind, **fields})
+        self._save_outbox()
         while self.outbox:
             try:
                 r = self._call("POST", "/v1/events", self.outbox[0])
             except TwinError as e:
                 if e.code and 400 <= e.code < 500:
                     self.outbox.pop(0)
+                    self._save_outbox()
                 raise
             self.outbox.pop(0)
+            self._save_outbox()
         return r
 
     def _degraded(self, assessment_id, err):

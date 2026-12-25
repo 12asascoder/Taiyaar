@@ -2,18 +2,20 @@
 import math
 
 import numpy as np
-import torch
 
 
 def ndtr(x):
+    import torch  # lazy: the deployed app uses wilson() without torch
     return torch.special.ndtr(torch.as_tensor(x, dtype=torch.float64)).numpy()
 
 
 def log_ndtr(x):
+    import torch  # lazy: the deployed app uses wilson() without torch
     return torch.special.log_ndtr(torch.as_tensor(x, dtype=torch.float64)).numpy()
 
 
 def ndtri(p):
+    import torch  # lazy: the deployed app uses wilson() without torch
     return torch.special.ndtri(torch.as_tensor(p, dtype=torch.float64)).numpy()
 
 

@@ -1,0 +1,9 @@
+*
+!prep
+!tools/taiyaar_engine.py
+!twin
+!models/integrity_gbm.json
+!models/integrity_release.json
+prep/node_modules
+prep/dist
+**/__pycache__

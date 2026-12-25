@@ -4,10 +4,141 @@
 
 ```bash
 cd prep && npm start      # builds and serves http://localhost:8710
-cd prep && npm test       # 11 tests: answer scorer, delivery analyser, server endpoints, engine link
+cd prep && npm test       # 14 tests: answer scorer, delivery analyser, server endpoints, engine link
 ```
 
 Details: `prep/README.md` (what each part does) and `docs/prep/DESIGN.md` (design and rules).
+
+![Animated overview: learners use Taiyaar; an assessment host sends signed events to the digital twin; a person makes every decision](docs/diagrams/how-it-works.svg)
+
+**Contents:** [How it works](#how-it-works) · [Deploy](#deploy) · [Compared with industry products](#compared-with-industry-products) · [Completion checkpoints](#completion-checkpoints)
+
+## How it works
+
+### What runs where
+
+```mermaid
+flowchart LR
+  subgraph Browser["Learner's browser"]
+    UI[React app]
+    W[Web Worker<br/>runs the learner's code]
+    A[Delivery analyser<br/>pace and pauses]
+  end
+  subgraph Server["Deployed server (Docker)"]
+    E[Express API]
+    S[Coverage scorer]
+    P[Python engine bridge]
+    M[(integrity_gbm.json)]
+  end
+  UI --> W
+  UI --> A
+  UI -- answer text --> E --> S
+  UI -- typing timing, paste sizes --> E --> P --> M
+```
+
+Audio and video never reach our server. With the opt-in speech-to-text on, the browser may send audio to its own provider.
+
+### One interview turn and the coding review
+
+```mermaid
+sequenceDiagram
+  actor L as Learner
+  participant B as Browser
+  participant S as Taiyaar server
+  participant D as Integrity detector
+  B->>L: asks a question
+  L->>B: answers out loud
+  B->>B: measures pace and pauses
+  B->>S: transcript (opt-in only)
+  S-->>B: covered points and a follow-up
+  L->>B: writes code, submits
+  B->>S: timing and sizes, never the code
+  S->>D: 20 session features
+  D-->>S: score and evidence
+  S-->>B: "a person would review this" or "below threshold"
+```
+
+### The assessment twin loop
+
+```mermaid
+flowchart TD
+  H[Assessment host] -- signed events --> G[Gateway<br/>tenant check, idempotent]
+  G --> C{Consent?}
+  C -- no --> X[Stream dropped and logged]
+  C -- yes --> V[(Versioned world model<br/>+ hash-chained audit log)]
+  V --> I[Item model] --> R[Recommendations]
+  V --> T[Attack simulator + detectors] --> F{Release gates pass?}
+  F -- no --> Z[Shadow mode:<br/>counted, not shown]
+  F -- yes --> R
+  R --> P([A person approves or rejects])
+  P --> H
+```
+
+## Deploy
+
+Only the Taiyaar app is deployable. The [Dockerfile](Dockerfile) ships the app and one detector, and leaves out the reference host, the attack simulator, recordings and the non-commercial face weights.
+
+1. Push this repository to GitHub.
+2. On [Render](https://render.com), choose **New > Blueprint** and pick the repository. [render.yaml](render.yaml) does the rest.
+3. Open the URL Render gives you and check `/healthz`.
+
+Any host that runs a Docker image works: set `PORT` if it needs a different one. The free Render plan sleeps when idle, so the first visit is slow.
+
+**The reference host and `/record` must not be put on the internet:** they have no login.
+
+## Compared with industry products
+
+From public comparison articles read on 2026-12-25, mostly third-party and not checked against the vendors. "Missing" means not in this repository.
+
+| Common in current products | Here |
+|---|---|
+| Copy-paste, tab-switch and typing-pattern signals | Yes |
+| A person reviews flags | Yes, by design |
+| Code similarity between candidates | Partial: simulated only |
+| Rotating questions and watching for leaks | Partial: rotation model, no web monitoring |
+| Full-screen sharing, screenshots, lockdown or desktop app | **Missing** |
+| Webcam face checks (none, multiple) during a test | **Missing**: anomaly tier fails |
+| Government ID verification | **Missing** |
+| Questions generated from a résumé or job description | **Missing**: fixed bank of 15 |
+| Answer quality scoring | **Missing**: checks key points only |
+| Accounts, progress across devices, payments | **Missing**: history stays in one browser |
+| Many coding languages and a large problem bank | **Missing**: JavaScript, 8 problems |
+| Recruiter dashboard and applicant-tracking integrations | **Missing**: reference host only |
+| Human mock interviewers | **Missing** |
+
+Sources: [platform comparison](https://prachub.com/resources/codesignal-vs-hackerrank-for-candidates-scoring-proctoring-question-formats-and-score-reports), [what interview platforms monitor](https://extrabrain.app/blog/what-interview-platforms-monitor/), [mock interview tools](https://four-leaf.ai/blog/best-mock-interview-platforms-2026), [with sources](https://thita.ai/blog/interview/best-ai-mock-interview-tools).
+
+Some of these conflict with the project's rules (own models only, no emotion inference, nothing decided automatically), so adding them is a product decision.
+
+## Completion checkpoints
+
+**1. Prototype**
+- [x] Engine phases 0 to 7 built (see [Phase summary](#phase-summary))
+- [x] Taiyaar app: lessons, system design, technical round, interview room
+- [x] Automated tests: 96 engine, 14 app
+
+**2. Public practice app**
+- [x] Navigation, interview, editor, phone layout and error-leak bugs fixed
+- [x] Docker image definition, health check, per-visitor demo data, review concurrency cap
+- [ ] CI green on GitHub, including the image build
+- [ ] Deployed to a public URL and checked there
+- [ ] Privacy notice and contact page
+- [ ] Speaking, camera and microphone checked on real laptops and phones
+- [ ] Repository licence chosen; visibility confirmed
+
+**3. Evidence** ([collection plan](docs/collection_plan.md))
+- [x] Scoring script for red-team sessions: [redteam_eval.py](studies/redteam_eval.py)
+- [ ] Legal review (L-02, L-04, L-05, L-11)
+- [ ] Rehearsal with 3 to 5 people
+- [ ] Coding red-team study: recall and false-positive rate on real people
+- [ ] At least 189 honest sessions for the false-positive gate
+- [ ] Staged recordings for voice and face signals
+
+**4. Use in real hiring** (not ready, and should not be used for it yet)
+- [ ] All release gates pass, including disguised attacks (7% caught today)
+- [ ] Legal sign-off per region (L-01 to L-12)
+- [ ] A real host integration with authentication
+- [ ] Face models retrained on commercially usable data
 
 ## What a learner gets
 
@@ -50,11 +181,11 @@ The project folder is still named `HR AGENT` so paths, tests and studies keep wo
 
 ```bash
 pip install -r requirements.txt           # Python 3.14
-python3 -m unittest discover -s tests -v   # 94 tests, about 30 s
+python3 -m unittest discover -s tests -v   # 96 tests, about 30 s
 python3 run.py 8701 8702                   # reference host on http://127.0.0.1:8701, twin on 8702
 ```
 
-Studies (each writes JSON to `results/`): `studies/phase2_recovery.py`, `phase2_realdata.py`, `phase3_detectors.py`, `phase3b_collusion_harvest.py`, `phase4_lm.py prepare|train|eval`, `phase6_extensions.py`, `phase7_prepare.py face|voice|speech|text`, `phase7_text.py`, `phase7_voice.py`, `phase7_dwarpal.py`, `phase7_face.py`, `phase7_face_followup.py`.
+Studies (each writes JSON to `results/`): `studies/phase2_recovery.py`, `phase2_realdata.py`, `phase3_detectors.py`, `phase3b_collusion_harvest.py`, `phase4_lm.py prepare|train|eval`, `phase6_extensions.py`, `phase7_prepare.py face|voice|speech|text`, `phase7_text.py`, `phase7_voice.py`, `phase7_dwarpal.py`, `phase7_face.py`, `phase7_face_followup.py`, `redteam_eval.py labels.csv` (consented red-team sessions).
 
 ## Phase summary
 

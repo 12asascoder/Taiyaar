@@ -281,7 +281,7 @@ DELETE /api/tasks/:id        → 204           (also 204 if already gone)` }] },
       { cmd: 'npm install express', why: 'The web framework' }, { cmd: 'node server.js', why: 'Start the API on port 3000' },
       { cmd: "In vite.config.ts: server: { proxy: { '/api': 'http://localhost:3000' } }", why: 'Let the React dev server forward /api calls' }] },
     { kind: 'walkthrough', title: 'Walkthrough', intro: 'Server first, then the client.', files: [expressServer, apiClient] },
-    { kind: 'live', title: 'Try it live', intro: 'These buttons send real HTTP requests to a demo API on this site’s server (data shared by everyone on this server, reset on restart). Watch the method, URL, status code and body of each request.', demo: 'tasks-api' },
+    { kind: 'live', title: 'Try it live', intro: 'These buttons send real HTTP requests to a demo API on this site’s server (your own tasks only, reset when the server restarts). Watch the method, URL, status code and body of each request.', demo: 'tasks-api' },
   ],
 }
 

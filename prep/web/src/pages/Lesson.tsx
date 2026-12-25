@@ -142,11 +142,12 @@ function LocalTasks() {
 }
 
 function ApiTasks() {
+  const [demoId] = useStored('demo:id', crypto.randomUUID())
   const [tasks, setTasks] = useState<Task[]>([])
   const [title, setTitle] = useState('')
   const [log, setLog] = useState<string[]>([])
   async function call(method: string, path: string, body?: unknown) {
-    const res = await fetch('/api/demo/tasks' + path, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+    const res = await fetch('/api/demo/tasks' + path, { method, headers: { 'Content-Type': 'application/json', 'X-Demo-Id': demoId }, body: body ? JSON.stringify(body) : undefined })
     const text = res.status === 204 ? '' : await res.text()
     setLog(l => [`${method} /api/demo/tasks${path}${body ? ' ' + JSON.stringify(body) : ''}\n← ${res.status} ${res.statusText} ${text}`, ...l].slice(0, 20))
     return { status: res.status, data: text ? JSON.parse(text) : null }

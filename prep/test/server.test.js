@@ -66,3 +66,11 @@ test('malformed JSON gets a plain error, with no stack trace or paths', async ()
   assert.equal(res.status, 400)
   assert.deepEqual(await res.json(), { error: 'invalid request' })
 })
+
+test('demo tasks are private to each browser', async () => {
+  const h = id => ({ 'Content-Type': 'application/json', 'X-Demo-Id': id })
+  await fetch(base + '/api/demo/tasks', { method: 'POST', headers: h('a'), body: '{"title":"mine"}' })
+  assert.equal((await (await fetch(base + '/api/demo/tasks', { headers: h('b') })).json()).length, 0)
+  assert.equal((await (await fetch(base + '/api/demo/tasks', { headers: h('a') })).json()).length, 1)
+  assert.equal((await fetch(base + '/healthz')).status, 200)
+})

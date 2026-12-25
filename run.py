@@ -16,6 +16,6 @@ if not store.tenant("demo"):   # stands in for the one-time marketplace install
     store.add_tenant("demo", secrets.token_hex(32), "refhost")
 twin_srv = serve_twin(Twin(store), twin_port)
 threading.Thread(target=twin_srv.serve_forever, daemon=True).start()
-plugin = Plugin(f"http://127.0.0.1:{twin_port}", "demo", store.tenant("demo")[0])
+plugin = Plugin(f"http://127.0.0.1:{twin_port}", "demo", store.tenant("demo")[0], outbox_path="var/outbox.json")
 print(f"reference host http://127.0.0.1:{host_port}  twin gateway http://127.0.0.1:{twin_port}", flush=True)
 serve_host(HostStore("var/host.db"), plugin, host_port, record_dir="data/consented").serve_forever()

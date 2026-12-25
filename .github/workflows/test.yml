@@ -16,3 +16,15 @@ jobs:
       - run: python3 -m unittest discover -s tests -v
       - run: npm ci && npm test
         working-directory: prep
+  image:
+    runs-on: ubuntu-latest   # builds and smoke-tests the image that gets deployed
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t taiyaar .
+      - run: |
+          docker run -d -p 8710:8710 --name app taiyaar
+          for i in $(seq 30); do curl -sf localhost:8710/healthz && break; sleep 1; done
+          curl -sf localhost:8710/ | grep -q Taiyaar
+          curl -sf -H 'Content-Type: application/json' localhost:8710/api/engine/coding-review \
+            -d '{"events":[{"family":"session","type":"started","ts":1,"payload":{}},{"family":"editor","type":"insert","ts":2,"payload":{"n":200,"via":"paste"}},{"family":"editor","type":"submitted","ts":3,"payload":{"answer_len":200}}]}' | grep -q score
