@@ -41,7 +41,7 @@ export function account(db) {
   r.post('/auth/register', async (req, res) => {
     sameOrigin(req)
     const { email, password } = check(req.body, creds)
-    limit(`register:${req.ip}`, 10, 3600)
+    limit(`register:${req.ip}`, 20, 3600)
     const salt = crypto.randomBytes(16), pass = await hash(password, salt)
     let id
     try { id = db.run('INSERT INTO users(email, pass, salt, created) VALUES(?,?,?,?)', email.toLowerCase(), pass, salt, Date.now()).lastInsertRowid }
