@@ -54,6 +54,7 @@ export function account(db) {
 
   // Display mode only (DEMO_LOGIN=1, set by `npm start`, never by the Docker image): an email alone signs in.
   // Staff accounts hold other people's data, so those still need their password.
+  r.get('/auth/mode', (_req, res) => res.json({ demo: process.env.DEMO_LOGIN === '1' }))
   r.post('/auth/demo', async (req, res) => {
     if (process.env.DEMO_LOGIN !== '1') throw new Refuse(404, 'not found')
     sameOrigin(req)

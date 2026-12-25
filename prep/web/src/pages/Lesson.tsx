@@ -154,7 +154,7 @@ function ApiTasks() {
     setLog(l => [`${method} /api/demo/tasks${path}${body ? ' ' + JSON.stringify(body) : ''}\n← ${res.status} ${res.statusText} ${text}`, ...l].slice(0, 20))
     return { status: res.status, data: text ? JSON.parse(text) : null }
   }
-  const refresh = async () => setTasks((await call('GET', '')).data ?? [])
+  const refresh = async () => { const { data } = await call('GET', ''); setTasks(Array.isArray(data) ? data : []) } // visitors get an error object
   useEffect(() => { refresh() }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="grid two">
     <div className="live card">

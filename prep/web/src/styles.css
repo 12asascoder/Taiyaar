@@ -161,7 +161,6 @@ section.card img { max-width: 320px; border-radius: 10px; } table { display: blo
 .card input:not([type=checkbox], [type=range]), .card textarea { width: 100% }
 .card form.row input { flex: 1; min-width: 220px; width: auto }
 .card .row { gap: 10px } .card .badge + h3 { margin-top: -4px }
-.form { gap: 16px; margin-inline: auto } .form label { font-size: 14px; color: var(--muted) } .form .row > button { flex: 1; padding-block: 11px }
 
 /* grouped list, as in Settings: one row per item, hairline between, state on the left, chevron on the right */
 .cards-top { align-items: start }
@@ -178,4 +177,23 @@ section.card img { max-width: 320px; border-radius: 10px; } table { display: blo
 .room :is(.fb, .codepanel, .popover, .notice) { border-radius: 18px }
 .room .fb, .room .notice { border: 0; background: #1c1c1e; padding: 20px 22px }
 .room .notice p { margin: 0 0 12px }
-.page > h1:has(+ .form) { text-align: center }
+
+/* sign up: one centred sheet, as Apple's */
+.topnav .signin { font-size: 12px; padding: 3px 12px; background: var(--accent); color: #fff; border: 0 }
+.topnav { align-items: center }
+.authbox { border: 0; padding: 0; width: min(400px, calc(100vw - 32px)); border-radius: 22px; background: var(--card); color: var(--ink); box-shadow: 0 24px 70px rgba(0, 0, 0, .22) }
+.authbox::backdrop { background: rgba(0, 0, 0, .32); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%) }
+.authbox[open] { animation: pop .28s cubic-bezier(.25, .1, .25, 1) }
+.authbox.inline { margin: 40px auto; box-shadow: var(--shadow) }
+.auth { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 40px 36px 28px; text-align: center }
+.auth h2 { margin: 6px 0 0; font-size: 24px; line-height: 1.2 } .auth p { margin: 0 }
+.auth-mark { align-self: center; width: 52px; height: 52px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(160deg, #3a3a3c, #000); color: #fff; font-weight: 600; font-size: 26px }
+.auth-sub { color: var(--muted); font-size: 15px; margin-bottom: 8px !important }
+.auth input { width: 100%; height: 48px; padding: 0 16px; font: inherit; font-size: 17px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); outline: none }
+.auth input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(0, 113, 227, .15) }
+.auth .auth-go { height: 48px; font-size: 17px; margin-top: 4px }
+.auth-error { color: var(--red); font-size: 13px; text-align: left }
+.auth-switch { font-size: 14px; color: var(--muted) } .auth-switch button { border: 0; padding: 0; background: none; color: var(--accent); font-size: 14px }
+.auth-fine { font-size: 12px; color: var(--muted); margin-top: 8px !important }
+.auth-close { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: var(--soft); color: var(--muted); font-size: 13px }
+.form { gap: 16px }

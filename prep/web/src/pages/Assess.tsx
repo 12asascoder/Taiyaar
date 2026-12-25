@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { api, ApiError, useMe } from '../lib/api'
 import { diff, replayText, sender, type Ev } from '../lib/capture'
-import { SignIn } from './Account'
+import SignIn from '../components/SignIn'
 
 type View = { attempt: number; number: number; of: number; proctored: boolean; lang: string; key: string; nextSeq: number; deadline: number; serverNow: number; started: number
   starter: string; instruction: string | null; history: Ev[]; problem: { title: string; level: string; statement: string; input: string; output: string; examples: [string, string][] } }
@@ -11,7 +11,7 @@ const PROMPTS = ['Look to your left, then back', 'Look to your right, then back'
 const VIRTUAL = /obs|virtual|manycam|snap camera|droidcam|xsplit/i
 
 export default function Assess() {
-  const { me, reload } = useMe()
+  const { me } = useMe()
   const [code, setCode] = useState('')
   const [lang, setLang] = useState('python')
   const [view, setView] = useState<View | null>(null)
@@ -24,7 +24,7 @@ export default function Assess() {
   const [done, setDone] = useState(false)
   const [msg, setMsg] = useState('')
   if (me === undefined) return <p>Loading…</p>
-  if (!me) return <><h1>Assessment</h1><SignIn onDone={reload} /></>
+  if (!me) return <><h1>Assessment</h1><SignIn /></>
 
   async function join(e?: FormEvent) {
     e?.preventDefault(); setMsg('')

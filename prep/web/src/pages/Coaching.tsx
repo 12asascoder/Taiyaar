@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { api, useMe } from '../lib/api'
-import { SignIn } from './Account'
+import SignIn from '../components/SignIn'
 
 type Slot = { id: number; starts: number; mine: number; teaching: number; booked: number }
 type Q = { skill: string; text: string }
 
 export default function Coaching() {
-  const { me, reload } = useMe()
+  const { me } = useMe()
   const [slots, setSlots] = useState<Slot[]>([])
   const [when, setWhen] = useState('')
   const [text, setText] = useState('')
@@ -17,7 +17,7 @@ export default function Coaching() {
   const load = () => api<Slot[]>('/slots').then(setSlots, e => setMsg(e.message))
   useEffect(() => { if (me) load() }, [me])
   if (me === undefined) return <p>Loading…</p>
-  if (!me) return <><h1>Coaching</h1><SignIn onDone={reload} /></>
+  if (!me) return <><h1>Coaching</h1><SignIn /></>
   const act = (fn: () => Promise<unknown>) => async () => { setMsg(''); try { await fn() } catch (e) { setMsg((e as Error).message) } }
   return (
     <>

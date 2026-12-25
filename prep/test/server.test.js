@@ -78,7 +78,7 @@ test('demo tasks are private to each browser', async () => {
 })
 
 test('the API refuses anyone who is not signed in, and cross-site writes', async () => {
-  for (const [method, path] of [['GET', '/api/interview/tracks'], ['POST', '/api/interview/score'], ['POST', '/api/engine/coding-review'],
+  for (const [method, path] of [['POST', '/api/interview/score'], ['POST', '/api/engine/coding-review'],
     ['GET', '/api/demo/tasks'], ['POST', '/api/repo'], ['POST', '/api/transcribe'], ['POST', '/api/practice/run']])
     assert.equal((await anonymous(base + path, { method })).status, 401, path)
   assert.equal((await fetch(base + '/api/repo', { method: 'POST', headers: { Origin: 'https://evil.example' } })).status, 403)

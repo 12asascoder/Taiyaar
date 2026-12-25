@@ -1,48 +1,15 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, clearLocal, signOut, syncProgress, useMe } from '../lib/api'
 import Progress from '../components/Progress'
-
-export function SignIn({ onDone }: { onDone: () => void }) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [msg, setMsg] = useState('')
-  const [demo, setDemo] = useState(false)
-  const [staff, setStaff] = useState(false) // a staff account still asks for its password in demo mode
-  useEffect(() => { fetch('/api/config').then(r => r.json()).then(c => setDemo(Boolean(c.demoLogin))).catch(() => {}) }, [])
-  async function enter(e: FormEvent) {
-    e.preventDefault(); setMsg('')
-    try { await api('/auth/demo', { email }); onDone() } catch (err) { setMsg((err as Error).message); if ((err as { status?: number }).status === 403) setStaff(true) }
-  }
-  const go = (kind: 'login' | 'register') => async (e?: FormEvent) => {
-    e?.preventDefault(); setMsg('')
-    try { await api('/auth/' + kind, { email, password }); onDone() } catch (err) { setMsg((err as Error).message) }
-  }
-  if (demo && !staff) return (
-    <form className="card form" onSubmit={enter}>
-      <label>Email<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
-      <div className="row"><button className="primary" type="submit">Continue</button></div>
-      {msg && <p className="bad" role="alert">{msg}</p>}
-      <p className="small muted">Demo mode: no password is checked, so do not put private information here.</p>
-    </form>
-  )
-  return (
-    <form className="card form" onSubmit={go('login')}>
-      <label>Email<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
-      <label>Password (10 characters or more)<input type="password" autoComplete="current-password" minLength={10} value={password} onChange={e => setPassword(e.target.value)} required /></label>
-      <div className="row"><button className="primary" type="submit">Sign in</button><button type="button" onClick={() => go('register')()}>Create account</button></div>
-      {msg && <p className="bad" role="alert">{msg}</p>}
-      <p className="small muted">Your account keeps your progress across devices.</p>
-    </form>
-  )
-}
+import SignIn from '../components/SignIn'
 
 export default function Account() {
-  const { me, reload } = useMe()
+  const { me } = useMe()
   const [msg, setMsg] = useState('')
   const [password, setPassword] = useState('')
   if (me === undefined) return <p>Loading…</p>
-  if (!me) return <><h1>Sign in</h1><SignIn onDone={reload} /></>
+  if (!me) return <SignIn />
   const act = (fn: () => Promise<string>) => async () => { try { setMsg(await fn()) } catch (e) { setMsg((e as Error).message) } }
   return (
     <>

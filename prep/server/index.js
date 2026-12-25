@@ -25,9 +25,9 @@ setInterval(() => purge(db), 3600_000).unref()
 app.post('/api/pay/webhook', ...paymentWebhook(db)) // signature-authenticated; needs the raw body
 app.use(express.json({ limit: '1mb' }))
 app.get('/healthz', (_req, res) => res.json({ ok: true }))
-app.get('/api/config', async (_req, res) => res.json({ contact: process.env.CONTACT_EMAIL ?? null, speechToText: await asr.available(), demoLogin: process.env.DEMO_LOGIN === '1' }))
-// Everything below needs a signed-in user, except signing in and the two things shown before it.
-const gate = signedIn(db), OPEN = /^\/(auth\/|config$)/
+app.get('/api/config', async (_req, res) => res.json({ contact: process.env.CONTACT_EMAIL ?? null, speechToText: await asr.available() }))
+// Everything below needs a signed-in user, except signing in and what a visitor sees before doing anything.
+const gate = signedIn(db), OPEN = /^\/(auth\/|config$|interview\/tracks$)/
 app.use('/api', (req, res, next) => OPEN.test(req.path) ? next() : gate(req, res, next))
 // one answer of up to about five minutes per request
 app.post('/api/transcribe', (req, _res, next) => { sameOrigin(req); limit(`asr:${req.ip}`, 30, 600); next() }, express.raw({ type: 'audio/wav', limit: '10mb' }),

@@ -1,13 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, useMe } from '../lib/api'
 import { replayText, type Ev } from '../lib/capture'
-import { SignIn } from './Account'
+import SignIn from '../components/SignIn'
 
 type Asm = { id: number; title: string; code: string; count: number; minutes: number; proctored: number; region: string }
 type Row = { id: number; email: string; problem_id: string; lang: string; submitted: number | null; passed: number | null; total: number | null; flags: number | null; decision: { decision: string } | null }
 
 export default function Recruiter() {
-  const { me, reload } = useMe()
+  const { me } = useMe()
   const [list, setList] = useState<Asm[]>([])
   const [rows, setRows] = useState<Row[] | null>(null)
   const [open, setOpen] = useState<number | null>(null)
@@ -18,7 +18,7 @@ export default function Recruiter() {
   const load = () => api<Asm[]>('/assessments').then(setList, e => setMsg(e.message))
   useEffect(() => { if (staff) load() }, [staff])
   if (me === undefined) return <p>Loading…</p>
-  if (!me) return <><h1>Recruiter</h1><SignIn onDone={reload} /></>
+  if (!me) return <><h1>Recruiter</h1><SignIn /></>
   if (!staff) return <><h1>Recruiter</h1><p>This account is not a recruiter. The server’s owner grants that role.</p></>
   const create = async (e: FormEvent) => { e.preventDefault(); try { await api('/assessments', form); setForm({ ...form, title: '' }); load() } catch (err) { setMsg((err as Error).message) } }
   return (
