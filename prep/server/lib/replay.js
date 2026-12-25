@@ -80,6 +80,6 @@ export function detectorEvents(events, answerLength) {
     }
   }
   flush()
-  out.push({ family: 'editor', type: 'submitted', ts: (events.at(-1)?.t ?? 0) / 1000 + 0.001, payload: { answer_len: answerLength } })
+  out.push({ family: 'editor', type: 'submitted', ts: (events.at(-1)?.t ?? 0) / 1000 + 0.001, payload: { answer: 'x'.repeat(Math.min(20000, answerLength)) } }) // length only, never the code
   return out
 }

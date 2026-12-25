@@ -28,7 +28,9 @@ export function followups(code, problem) {
   const names = [...new Set(code.match(/\b[a-z_][A-Za-z0-9_]{2,20}\b/g) ?? [])]
     .filter(n => !/^(def|for|while|return|import|print|const|let|var|int|public|static|void|class|main|include|using|namespace|std|sys|stdin|read|split|require|data|System|out|println|String)$/.test(n))
   const pick = names.sort((a, b) => sha(code + a).localeCompare(sha(code + b))).slice(0, 2)
-  return [...pick.map(n => `In your code, what does “${n}” hold, and what would break without it?`), `The requirement changes: ${problem.twist} Explain what you would change.`]
+  const about = pick.map(n => `In your code, what does “${n}” hold, and what would break without it?`)
+  if (!about.length) about.push('Walk through what your code does with the first example, step by step.')
+  return [...about, `The requirement changes: ${problem.twist} Explain what you would change.`]
 }
 
 const chosenEvents = (db, id) => db.all('SELECT body FROM events WHERE attempt_id = ? ORDER BY seq', id).flatMap(r => JSON.parse(r.body))

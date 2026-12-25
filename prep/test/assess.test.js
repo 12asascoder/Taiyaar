@@ -146,6 +146,7 @@ test('assessment: server owns problem, clock and tests; a person decides', async
 
   const full = (await recruiter.get(`/api/attempts/${v.attempt}`)).data
   assert.equal(full.result.passed, 8, JSON.stringify(full.result))
+  assert.equal(typeof full.result.detector?.score, 'number', 'the released detector must actually score the session')
   assert.ok(!full.result.flags.some(f => f.includes('does not reproduce')), JSON.stringify(full.result.flags))
   assert.equal((await other.get(`/api/attempts/${v.attempt}`)).status, 404, 'another recruiter')
   assert.equal((await other.get(`/api/assessments/${asm.id}/attempts`)).status, 404)

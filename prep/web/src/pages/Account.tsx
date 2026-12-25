@@ -1,0 +1,57 @@
+import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { api, syncProgress, useMe } from '../lib/api'
+
+export function SignIn({ onDone }: { onDone: () => void }) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [msg, setMsg] = useState('')
+  const go = (kind: 'login' | 'register') => async (e?: FormEvent) => {
+    e?.preventDefault(); setMsg('')
+    try { await api('/auth/' + kind, { email, password }); await syncProgress().catch(() => {}); onDone() } catch (err) { setMsg((err as Error).message) }
+  }
+  return (
+    <form className="card form" onSubmit={go('login')}>
+      <label>Email<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
+      <label>Password (10 characters or more)<input type="password" autoComplete="current-password" minLength={10} value={password} onChange={e => setPassword(e.target.value)} required /></label>
+      <div className="row"><button className="primary" type="submit">Sign in</button><button type="button" onClick={() => go('register')()}>Create account</button></div>
+      {msg && <p className="bad" role="alert">{msg}</p>}
+      <p className="small muted">Practice needs no account. An account is for assessments, booking and keeping progress across devices.</p>
+    </form>
+  )
+}
+
+export default function Account() {
+  const { me, reload } = useMe()
+  const [msg, setMsg] = useState('')
+  const [password, setPassword] = useState('')
+  if (me === undefined) return <p>Loading…</p>
+  if (!me) return <><h1>Sign in</h1><SignIn onDone={reload} /></>
+  const act = (fn: () => Promise<string>) => async () => { try { setMsg(await fn()) } catch (e) { setMsg((e as Error).message) } }
+  return (
+    <>
+      <h1>Account</h1>
+      <p>{me.email} · {me.role} · plan: {me.plan}</p>
+      <div className="row">
+        <Link to="/assess">Take an assessment</Link>
+        <Link to="/coaching">Coaching</Link>
+        {(me.role === 'recruiter' || me.role === 'admin') && <Link to="/recruiter">Recruiter dashboard</Link>}
+      </div>
+      <h2>Your data</h2>
+      <div className="row">
+        <button onClick={act(async () => `Synced ${await syncProgress()} items of progress.`)}>Sync progress</button>
+        <a className="btn" href="/api/account/export" download>Download my data</a>
+        <button onClick={act(async () => (await api('/pay/checkout', {}), 'Payments are in test mode. No money can be taken.'))}>Upgrade (test mode)</button>
+        <button onClick={act(async () => (await api('/identity/check', {}), 'No identity provider is connected, so you were not verified.'))}>Check identity</button>
+        <button onClick={act(async () => { await api('/auth/logout', {}); reload(); return '' })}>Sign out</button>
+      </div>
+      <h2>Delete account</h2>
+      <p className="small">Removes your account, answers, recordings of edits and snapshots. This cannot be undone.</p>
+      <div className="row">
+        <input type="password" aria-label="Password to confirm deletion" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} />
+        <button className="danger" disabled={password.length < 10} onClick={act(async () => { await api('/account/delete', { password }); reload(); return '' })}>Delete my account</button>
+      </div>
+      {msg && <p role="status">{msg}</p>}
+    </>
+  )
+}

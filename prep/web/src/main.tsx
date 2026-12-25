@@ -12,6 +12,11 @@ import Systems from './pages/Systems'
 import Technical, { ProblemPage } from './pages/Technical'
 import Interview from './pages/Interview'
 import { Contact, Privacy } from './pages/Legal'
+import Account from './pages/Account'
+import Assess from './pages/Assess'
+import Recruiter from './pages/Recruiter'
+import Coaching from './pages/Coaching'
+import { api, syncProgress } from './lib/api'
 
 function Shell() {
   const [dark, setDark] = useStored('dark', false)
@@ -25,6 +30,7 @@ function Shell() {
         <nav className="topnav">
           <Link to="/projects">Projects</Link><Link to="/systems">System design</Link>
           <Link to="/technical">Technical</Link><Link to="/interview">Interview</Link>
+          <Link to="/account">Account</Link>
         </nav>
         <button className="icon" onClick={() => setDark(!dark)} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>◐</button>
       </header>
@@ -40,6 +46,10 @@ function Shell() {
           <Route path="/technical" element={<Technical />} />
           <Route path="/technical/:id" element={<ProblemPage />} />
           <Route path="/interview" element={<Interview />} />
+          <Route path="/account" element={<Account />} />
+          <Route path="/assess" element={<Assess />} />
+          <Route path="/recruiter" element={<Recruiter />} />
+          <Route path="/coaching" element={<Coaching />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<p>Page not found. <Link to="/">Go home</Link></p>} />
@@ -50,5 +60,8 @@ function Shell() {
     </>
   )
 }
+
+// signed-in users get their progress merged once per visit; practice works the same without an account
+api('/auth/me').then(syncProgress).catch(() => {})
 
 createRoot(document.getElementById('root')!).render(<StrictMode><BrowserRouter><Shell /></BrowserRouter></StrictMode>)
