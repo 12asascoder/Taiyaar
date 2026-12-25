@@ -1,17 +1,19 @@
 # Taiyaar
 
-**Taiyaar** ("ready") is the main product. People use it to learn by building real projects, practise the technical round, and rehearse a spoken interview with the **Taiyaar Agent**. It also has an opt-in [assessment mode](#assessment-mode), which is **not for real hiring**. The app lives in `prep/` (React + Express), and the Taiyaar Agent engine behind it is the rest of this folder.
+**Taiyaar** ("ready") is the main product. People sign in to it to get questioned on their own GitHub project, learn by building sample projects, practise the technical round, and rehearse a spoken interview with the **Taiyaar Agent**. It also has an opt-in [assessment mode](#assessment-mode), which is **not for real hiring**. The app lives in `prep/` (React + Express), and the Taiyaar Agent engine behind it is the rest of this folder.
 
 ```bash
 cd prep && npm start      # builds and serves http://localhost:8710
 cd prep && npm test       # 54 tests: scorer, delivery, server, assessments, sandbox attacks
 ```
 
+Create an account on the first screen. Speech-to-text needs a one-time [model download](#speech-to-text-optional); Python, Java and C++ need a [code sandbox](#deploy) (on a Mac it is built in, if the language is installed).
+
 Details: `prep/README.md` (what each part does) and `docs/prep/DESIGN.md` (design and rules).
 
 ![Animated overview: learners use Taiyaar; an assessment host sends signed events to the digital twin; a person makes every decision](docs/diagrams/how-it-works.svg)
 
-**Contents:** [How it works](#how-it-works) · [Assessment mode](#assessment-mode) · [Integrity](#assessment-integrity) · [Deploy](#deploy) · [Compared with industry products](#compared-with-industry-products) · [Completion checkpoints](#completion-checkpoints)
+**Contents:** [How it works](#how-it-works) · [Assessment mode](#assessment-mode) · [Integrity](#assessment-integrity) · [What a learner gets](#what-a-learner-gets) · [Speech-to-text](#speech-to-text-optional) · [Deploy](#deploy) · [Compared with industry products](#compared-with-industry-products) · [Completion checkpoints](#completion-checkpoints)
 
 ## How it works
 
@@ -21,22 +23,33 @@ Details: `prep/README.md` (what each part does) and `docs/prep/DESIGN.md` (desig
 flowchart LR
   subgraph Browser["Learner's browser"]
     UI[React app]
-    W[Web Worker<br/>runs the learner's code]
+    W[Web Worker<br/>runs JavaScript]
     A[Delivery analyser<br/>pace and pauses]
   end
-  subgraph Server["Deployed server (Docker)"]
+  subgraph Server["Taiyaar server"]
+    G[Sign-in gate]
     E[Express API]
     S[Coverage scorer]
+    X[Code sandbox<br/>Python, Java, C++]
+    T[Speech-to-text<br/>optional]
+    R[Repository reader]
     P[Python engine bridge]
     M[(integrity_gbm.json)]
+    D[(accounts and progress)]
   end
+  GH[GitHub]
   UI --> W
   UI --> A
-  UI -- answer text --> E --> S
-  UI -- typing timing, paste sizes --> E --> P --> M
+  UI -- every API call --> G --> E
+  E --> S
+  E -- code --> X
+  E -- recorded answer, opt-in --> T
+  E -- repository link --> R --> GH
+  E -- typing timing, paste sizes --> P --> M
+  E --> D
 ```
 
-The diagram shows practice mode, where video never reaches our server, and audio does only if you choose Taiyaar's speech-to-text. With the opt-in speech-to-text on, the browser may send audio to its own provider.
+The diagram shows practice mode. Video never leaves the browser. Audio leaves it only if you turn speech-to-text on: Taiyaar's option sends the recorded answer to the Taiyaar server, and the browser's option may send it to the browser's provider.
 
 ### One interview turn and the coding review
 
@@ -49,7 +62,7 @@ sequenceDiagram
   B->>L: asks a question
   L->>B: answers out loud
   B->>B: measures pace and pauses
-  B->>S: transcript (opt-in only)
+  B->>S: recorded answer or transcript (opt-in only)
   S-->>B: covered points and a follow-up
   L->>B: writes code, submits
   B->>S: timing and sizes, never the code
@@ -76,7 +89,7 @@ flowchart TD
 
 ## Assessment mode
 
-Separate from practice, and only for signed-in users.
+Separate from practice.
 
 - **Recruiter:** creates an assessment, grants extra time, replays how each answer was written and records a decision. Nothing is exported before that.
 - **Candidate:** one server-chosen question at a time (40 in the bank), in Python, JavaScript, Java or C++, run in a sandbox against hidden tests, then follow-up questions about their code.
@@ -135,11 +148,17 @@ Only the Taiyaar app is deployable. The [Dockerfile](Dockerfile) ships the app a
 2. On [Render](https://render.com), choose **New > Blueprint** and pick the repository. [render.yaml](render.yaml) does the rest.
 3. Open the URL Render gives you and check `/healthz`.
 
+Before sharing the URL, know what the single container does and does not do:
+- Anyone can create an account. On a free plan without a disk, accounts and progress are lost on every redeploy.
+- Python, Java and C++ report that no sandbox is available. JavaScript problems work.
+- Taiyaar's speech-to-text is not in the image, so only the browser's option is offered.
+- GitHub questions need outbound access to GitHub, which allows about 60 unsigned requests an hour from one server.
+
 Any host that runs a Docker image works: set `PORT` if it needs a different one. The free Render plan sleeps when idle, so the first visit is slow.
 
 **The reference host and `/record` must not be put on the internet:** they have no login.
 
-**Assessment mode** needs Docker for its sandbox and a persistent disk (`DB_PATH`); the single container above has neither a sandbox nor, on free plans, a disk. Grant roles on the server with `node server/admin.js role <email> recruiter`. Settings: `CONTACT_EMAIL`, `PROCTOR_KEY` (32 random bytes, base64), `PAYMENT_WEBHOOK_SECRET`, `ATS_WEBHOOK_URL`, `ATS_WEBHOOK_SECRET`, `RETENTION_DAYS`, `RETENTION_BY_REGION`, `TRUST_PROXY`.
+**Assessment mode** needs Docker for its sandbox and a persistent disk (`DB_PATH`); the single container above has neither a sandbox nor, on free plans, a disk. Grant roles on the server with `node server/admin.js role <email> recruiter`. Settings: `CONTACT_EMAIL`, `PROCTOR_KEY` (32 random bytes, base64), `PAYMENT_WEBHOOK_SECRET`, `ATS_WEBHOOK_URL`, `ATS_WEBHOOK_SECRET`, `RETENTION_DAYS`, `RETENTION_BY_REGION`, `TRUST_PROXY`, `ASR` (`off` disables speech-to-text).
 
 ## Compared with industry products
 
@@ -154,10 +173,11 @@ From public comparison articles read on 2026-12-25, mostly third-party and not c
 | Screen sharing, screenshots, lockdown app | Partial: notices when sharing stops; **no screen capture or lockdown** |
 | Webcam face checks during a test | **Missing**: snapshots for a person only |
 | Government ID verification | **Missing**: adapter with a fake |
-| Questions from a résumé or job description | Partial: matches a fixed skill list |
+| Questions from a résumé, job description or repository | Partial: fixed skill list and fixed rules |
 | Answer quality scoring | Partial: checks key points, unvalidated |
 | Accounts, progress across devices, payments | Accounts and sync yes; **payments test-mode only** |
-| Many coding languages and a large problem bank | Python, JavaScript, Java, C++; 40 assessment problems |
+| Many coding languages and a large problem bank | Python, JavaScript, Java, C++; 8 practice and 40 assessment problems |
+| Speech-to-text | Optional third-party model, English only, not checked on real voices |
 | Recruiter dashboard and applicant-tracking integrations | Dashboard and one signed webhook |
 | Human mock interviewers | Booking only; no call or payment |
 
@@ -178,6 +198,9 @@ Ticked means done and checked. Last updated 2026-12-25.
 - [x] Navigation, interview, editor, phone layout and error-leak bugs fixed
 - [x] Docker image definition, health check, smoke test, privacy and contact pages (privacy text not yet approved; contact address not yet set)
 - [x] CI green on GitHub: tests, dependency audit, image build and Docker sandbox attacks
+- [x] Sign-in across the app, profile with completion status, next-step prompts
+- [x] GitHub project questions, and practice in four languages (checked on this Mac)
+- [x] Speech-to-text in the interview room (checked on this Mac with computer-generated speech)
 - [ ] Deployed to a public URL and checked there
 - [ ] Speaking, camera and microphone checked on real laptops and phones ([checklist](docs/device_checklist.md))
 - [ ] Repository licence chosen ([options](docs/licence_options.md)); visibility confirmed (public today)
@@ -211,14 +234,13 @@ What still needs a person is in [BLOCKED.md](BLOCKED.md); threats and remaining 
 
 | Section | What it does |
 |---|---|
-| Learn by project | Choose a language, a stack and a project, then build it step by step: what it is, prerequisites, animated data flow, HLD, LLD, set up, walkthrough, and a live demo. Coding standards as Do / Don't pairs |
+| Learn by project | Paste a public GitHub link and answer questions about its parts, dependencies and files (fixed rules, not an AI model). Or build a sample project step by step: prerequisites, animated data flow, HLD, LLD, walkthrough and a live demo, with coding standards as Do / Don't pairs |
 | System design | Building blocks, then TinyURL with a slider from 100 to 50 million users that changes the architecture and the traffic estimates |
-| Technical round | 8 timed coding problems run against real tests in the browser, with hints and approaches; a concepts quiz |
+| Technical round | 8 timed problems with hints and approaches, in JavaScript (run in the browser) or Python, Java and C++ (run in the server sandbox), and a concepts quiz |
 | Interview round | A full-screen, voice-only interview room (below) |
-| Practice languages | Technical problems in JavaScript (in the browser), or Python, Java and C++ (server sandbox) |
-| Your own project | Paste a public GitHub link and answer questions about its parts, dependencies and files (rule-based, not an AI model) |
+| What next | Finishing a problem, lesson, repository or interview suggests what to take up next |
 | Profile | Completion status for every activity, progress across devices, data export and deletion |
-| Coaching (signed in) | Questions picked from a résumé or job description, and booking a human interviewer |
+| Coaching | Questions picked from a résumé or job description, and booking a human interviewer |
 
 ## The interview room
 
@@ -261,7 +283,7 @@ No output from the last command means it is ready, and the interview room then o
 The engine is a digital twin that red-teams hiring assessments: it simulates candidates, attackers, items, proctoring and scoring, and sends recommendations back for a person to approve. Taiyaar uses it live:
 - **Integrity detector:** reviews the coding sessions in the interview room.
 - **Delivery signals:** a browser port of Dwarpal's timing analysis, validated on the engine's LibriSpeech data.
-- **Rules:** Taiyaar follows the engine's rules: own models only, no emotion or personality inference, nothing decided automatically.
+- **Rules:** Taiyaar follows the engine's rules: own models only (with the opt-in exceptions above), no emotion or personality inference, nothing decided automatically.
 
 The project folder is still named `HR AGENT` so paths, tests and studies keep working (D-063).
 
@@ -323,7 +345,7 @@ Studies (each writes JSON to `results/`): `studies/phase2_recovery.py`, `phase2_
 | Commercial use of face weights | Retrain on consented recordings (MPIIFaceGaze is non-commercial) |
 | Remote desktop (TC-03); collusion robust to heavier edits | Real answer data; a semantic similarity measure |
 | Real exposure, outcome and funnel data | A pilot tenant with consent |
-| Fully own-model voice interview | Our own speech-to-text (to score answers without the browser transcript) and our own voice; both need licensed speech data and training |
+| Fully own-model voice interview | Our own speech-to-text (today's options are third-party) and our own voice; both need licensed speech data and training |
 | Delivery feedback checked on real conditions | Consented recordings from laptop microphones and spontaneous answers |
 | Legal sign-off | Counsel on L-01 to L-12 (`docs/phase0/07_legal_review.md`) |
 | Speech-to-text accuracy on real voices | Recordings across accents. The deployed image does not include the model |

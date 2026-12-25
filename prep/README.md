@@ -5,15 +5,22 @@ React + Express app inside Taiyaar Agent. Design: `docs/prep/DESIGN.md`.
 ```bash
 cd prep
 npm start        # builds the React app and serves it with the API on http://localhost:8710
-npm test         # 14 tests: scorer, delivery analyser, server endpoints, engine link
+npm test         # 54 tests: scorer, delivery, server, sign-in, assessments, sandbox, speech-to-text worker
+```
+
+The app needs an account: create one on the first screen.
+
+```bash
+node server/admin.js role <email> recruiter   # or admin
 ```
 
 | Section | What works |
 |---|---|
-| Learn by project | 2 languages, 3 stacks, 3 complete projects (React CRUD, Express API, Python CLI). Steps: what is it, prerequisites, animated flow, HLD, LLD, set up, walkthrough, try it live |
+| Learn by project | Questions about your own public GitHub repository, built by fixed rules (`server/lib/repo.js`); also 2 languages, 3 stacks, 3 complete projects (React CRUD, Express API, Python CLI). Steps: what is it, prerequisites, animated flow, HLD, LLD, set up, walkthrough, try it live |
 | Standards | React and Node Do / Don't rules with copyable code |
 | System design | 8 building blocks; TinyURL with a 100 → 50 million users slider that changes the architecture and the traffic estimates |
-| Technical round | 8 problems run against tests in a Web Worker (2 s limit), timer, hints, approach; 10-question quiz |
+| Technical round | 8 problems with timer, hints and approach. JavaScript runs in a Web Worker (2 s limit); Python, Java and C++ run in the server sandbox (`server/lib/practice.js`). 10-question quiz |
+| Profile | Completion status for every activity; sync, export and deletion |
 | Interview round | Full-screen voice room: the Taiyaar Agent speaks (opt-in on-device voice), listens hands-free, scores the answer with our own coverage model and follows up. Self-view camera (not analysed), read-only transcript, no typed answers. Technical tracks end with a coding exercise; the Taiyaar Agent engine's integrity detector reviews the coding session live (`tools/taiyaar_engine.py`) |
 
 ## Models and measurements
@@ -24,8 +31,9 @@ npm test         # 14 tests: scorer, delivery analyser, server endpoints, engine
   - mean ratio 1.05 (women 1.04, men 1.06).
   - **Not checked** on laptop microphones or spontaneous speech.
 - **Pause measures:** exact by construction (energy threshold), checked on synthetic signals in the tests.
+- **Server speech-to-text:** opt-in and off by default (D-067). The third-party `distil-whisper/distil-small.en` model in `../asr/`; setup is in the [root README](../README.md#speech-to-text-optional). Accuracy on real voices is not measured.
 - **Browser transcript:** opt-in and off by default (D-056). Not our model. Filler and repeat counts are lower bounds, because recognisers often drop them.
 
 ## Privacy
 
-Practice history stays in the browser's localStorage. The server keeps only each browser's demo task list, in memory.
+Sign-in is required (D-068). The server stores the email, a password hash and synced progress, including practice code; it is cleared from the browser on sign-out. Demo tasks are kept in memory only. A recorded answer sent for speech-to-text is deleted after transcription. Assessment data is described on the app's Privacy page.
