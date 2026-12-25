@@ -1,6 +1,6 @@
 # Taiyaar
 
-**Taiyaar** ("ready") is the main product. People use it to learn by building real projects, practise the technical round, and rehearse a spoken interview with the **Taiyaar Agent**. The app lives in `prep/` (React + Express), and the Taiyaar Agent engine behind it is the rest of this folder.
+**Taiyaar** ("ready") is the main product. People use it to learn by building real projects, practise the technical round, and rehearse a spoken interview with the **Taiyaar Agent**. It also has an opt-in [assessment mode](#assessment-mode), which is **not for real hiring**. The app lives in `prep/` (React + Express), and the Taiyaar Agent engine behind it is the rest of this folder.
 
 ```bash
 cd prep && npm start      # builds and serves http://localhost:8710
@@ -11,7 +11,7 @@ Details: `prep/README.md` (what each part does) and `docs/prep/DESIGN.md` (desig
 
 ![Animated overview: learners use Taiyaar; an assessment host sends signed events to the digital twin; a person makes every decision](docs/diagrams/how-it-works.svg)
 
-**Contents:** [How it works](#how-it-works) · [Deploy](#deploy) · [Compared with industry products](#compared-with-industry-products) · [Completion checkpoints](#completion-checkpoints)
+**Contents:** [How it works](#how-it-works) · [Assessment mode](#assessment-mode) · [Integrity](#assessment-integrity) · [Deploy](#deploy) · [Compared with industry products](#compared-with-industry-products) · [Completion checkpoints](#completion-checkpoints)
 
 ## How it works
 
@@ -36,7 +36,7 @@ flowchart LR
   UI -- typing timing, paste sizes --> E --> P --> M
 ```
 
-Audio and video never reach our server. With the opt-in speech-to-text on, the browser may send audio to its own provider.
+The diagram shows practice mode, where audio and video never reach our server. With the opt-in speech-to-text on, the browser may send audio to its own provider.
 
 ### One interview turn and the coding review
 
@@ -73,6 +73,16 @@ flowchart TD
   R --> P([A person approves or rejects])
   P --> H
 ```
+
+## Assessment mode
+
+Separate from practice, and only for signed-in users.
+
+- **Recruiter:** creates an assessment, grants extra time, replays how each answer was written and records a decision. Nothing is exported before that.
+- **Candidate:** one server-chosen question at a time (40 in the bank), in Python, JavaScript, Java or C++, run in a sandbox against hidden tests, then follow-up questions about their code.
+- **Proctored (opt-in, with consent):** also asks for full screen and screen sharing, and sends encrypted camera snapshots. The camera can be waived as an accommodation.
+- **Admin:** sees how often each question was shown, gets a warning if it looks leaked, and can retire it.
+- **Privacy:** data is deleted after 30 days by default. Users can export or delete their account.
 
 ## Assessment integrity
 
@@ -157,6 +167,8 @@ Some of these conflict with the project's rules (own models only, no emotion inf
 
 ## Completion checkpoints
 
+Ticked means done and checked. Last updated 2026-12-25.
+
 **1. Prototype**
 - [x] Engine phases 0 to 7 built (see [Phase summary](#phase-summary))
 - [x] Taiyaar app: lessons, system design, technical round, interview room
@@ -164,28 +176,36 @@ Some of these conflict with the project's rules (own models only, no emotion inf
 
 **2. Public practice app**
 - [x] Navigation, interview, editor, phone layout and error-leak bugs fixed
-- [x] Docker image definition, health check, smoke test, privacy and contact pages
-- [x] Accounts, assessment mode, sandbox and signed event log ([progress](PROGRESS.md))
-- [ ] CI green on GitHub for the latest commits, including the image and Docker sandbox
+- [x] Docker image definition, health check, smoke test, privacy and contact pages (privacy text not yet approved; contact address not yet set)
+- [x] CI green on GitHub: tests, dependency audit, image build and Docker sandbox attacks
 - [ ] Deployed to a public URL and checked there
-- [ ] Speaking, camera and microphone checked on real laptops and phones
-- [ ] Repository licence chosen; visibility confirmed
+- [ ] Speaking, camera and microphone checked on real laptops and phones ([checklist](docs/device_checklist.md))
+- [ ] Repository licence chosen ([options](docs/licence_options.md)); visibility confirmed (public today)
 
-What still needs a person is in [BLOCKED.md](BLOCKED.md); threats and remaining risk in [THREATS.md](THREATS.md).
+**3. Assessment mode**
+- [x] Accounts, roles, server-owned questions, clock and scores, signed event log
+- [x] Code sandbox for four languages, 40 questions, recruiter dashboard
+- [x] Replay flags, process check, code similarity, leak warning (measured on simulation only, or not at all)
+- [ ] A host with Docker and a persistent disk, so assessments can run
+- [ ] Real identity, payment and applicant-tracking providers (fakes or a generic webhook today)
+- [ ] Reliable detection of retyped answers
 
-**3. Evidence** ([collection plan](docs/collection_plan.md))
+**4. Evidence** ([collection plan](docs/collection_plan.md))
 - [x] Scoring script for red-team sessions: [redteam_eval.py](studies/redteam_eval.py)
+- [x] Study mode with consent and export, [protocols](docs/study/protocols.md), [consent forms](docs/study/consent_forms.md) (drafts), [lawyer questions](docs/legal/lawyer_question_pack.md)
 - [ ] Legal review (L-02, L-04, L-05, L-11)
 - [ ] Rehearsal with 3 to 5 people
 - [ ] Coding red-team study: recall and false-positive rate on real people
 - [ ] At least 189 honest sessions for the false-positive gate
 - [ ] Staged recordings for voice and face signals
 
-**4. Use in real hiring** (not ready, and should not be used for it yet)
-- [ ] All release gates pass, including disguised attacks (7% caught today)
+**5. Use in real hiring** (not ready, and should not be used for it yet)
+- [ ] All release gates pass, including disguised attacks (about 6% caught by the released detector on its own simulator)
 - [ ] Legal sign-off per region (L-01 to L-12)
 - [ ] A real host integration with authentication
 - [ ] Face models retrained on commercially usable data
+
+What still needs a person is in [BLOCKED.md](BLOCKED.md); threats and remaining risk in [THREATS.md](THREATS.md).
 
 ## What a learner gets
 
@@ -195,6 +215,8 @@ What still needs a person is in [BLOCKED.md](BLOCKED.md); threats and remaining 
 | System design | Building blocks, then TinyURL with a slider from 100 to 50 million users that changes the architecture and the traffic estimates |
 | Technical round | 8 timed coding problems run against real tests in the browser, with hints and approaches; a concepts quiz |
 | Interview round | A full-screen, voice-only interview room (below) |
+| Account (optional) | Progress across devices, data export and deletion |
+| Coaching (signed in) | Questions picked from a résumé or job description, and booking a human interviewer |
 
 ## The interview room
 
@@ -202,7 +224,7 @@ What still needs a person is in [BLOCKED.md](BLOCKED.md); threats and remaining 
 - **Feedback and follow-ups** come from our own coverage model. It checks whether the answer covered the question's key points, checks the STAR structure, and asks a follow-up about what was missed. Delivery feedback (pace, pauses, time to first word) is measured on the device.
 - **Coding environment.** An editor opens inside the room, on demand or as the last round of the technical tracks. When you submit, the Taiyaar Agent engine's trained integrity detector reviews the session through `tools/taiyaar_engine.py`. It receives only typing timing, paste sizes and switches away from the window, never your code. It describes what it saw and never decides anything.
 - **Camera:** a self-view only, so the room feels real. Nothing is recorded, sent or analysed.
-- **Privacy:** practice history stays in the browser. The server keeps nothing about learners.
+- **Privacy:** without an account, practice history stays in the browser and the server keeps nothing about learners.
 
 **Exceptions to "own models only", both opt-in and off by default:**
 - The browser's speech-to-text (D-056), needed to score *what* was said. Chrome and Edge may send the audio to Google or Microsoft. With it off, content is reported as insufficient evidence and only delivery is measured.
@@ -228,7 +250,7 @@ The project folder is still named `HR AGENT` so paths, tests and studies keep wo
 
 ```bash
 pip install -r requirements.txt           # Python 3.14
-python3 -m unittest discover -s tests -v   # 96 tests, about 30 s
+python3 -m unittest discover -s tests -v   # 98 tests, about 30 s
 python3 run.py 8701 8702                   # reference host on http://127.0.0.1:8701, twin on 8702
 ```
 
@@ -283,10 +305,11 @@ Studies (each writes JSON to `results/`): `studies/phase2_recovery.py`, `phase2_
 | Fully own-model voice interview | Our own speech-to-text (to score answers without the browser transcript) and our own voice; both need licensed speech data and training |
 | Delivery feedback checked on real conditions | Consented recordings from laptop microphones and spontaneous answers |
 | Legal sign-off | Counsel on L-01 to L-12 (`docs/phase0/07_legal_review.md`) |
+| Speech-to-text in the app | `asr/` is a local prototype that downloads a third-party model (`distil-whisper/distil-small.en`). It is not wired into the app, has no tests, and needs a decision-log exception to the own-models rule |
 
 ## Records
 
-- Decision log: `docs/decision_log.md` (D-001 to D-063).
+- Decision log: `docs/decision_log.md` (D-001 to D-066).
 - Model cards: `docs/model_cards/`.
 - Datasheets: `docs/datasheets/`.
 - Dataset registry: `data/registry.json`.
