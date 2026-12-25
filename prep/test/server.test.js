@@ -84,3 +84,15 @@ test('the API refuses anyone who is not signed in, and cross-site writes', async
   assert.equal((await fetch(base + '/api/repo', { method: 'POST', headers: { Origin: 'https://evil.example' } })).status, 403)
   assert.equal((await anonymous(base + '/api/config')).status, 200)
 })
+
+test('email-only sign-in exists only in demo mode', async () => {
+  const demo = (url, email) => anonymous(url + '/api/auth/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) })
+  assert.equal((await demo(base, 'a@example.test')).status, 404)
+  const other = `http://localhost:${PORT - 1}`
+  const p = spawn(process.execPath, ['server/index.js'], { env: { ...process.env, PORT: String(PORT - 1), DB_PATH: ':memory:', DEMO_LOGIN: '1' } })
+  try {
+    await new Promise((ok, bad) => { p.stdout.on('data', ok); p.on('exit', bad) })
+    for (let i = 0; i < 2; i++) assert.equal((await demo(other, 'a@example.test')).status, 200) // new, then returning
+    assert.equal((await demo(other, 'not-an-email')).status, 400)
+  } finally { p.kill() }
+})

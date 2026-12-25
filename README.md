@@ -4,10 +4,10 @@
 
 ```bash
 cd prep && npm start      # builds and serves http://localhost:8710
-cd prep && npm test       # 54 tests: scorer, delivery, server, assessments, sandbox attacks
+cd prep && npm test       # 55 tests: scorer, delivery, server, assessments, sandbox attacks
 ```
 
-Create an account on the first screen. Speech-to-text needs a one-time [model download](#speech-to-text-optional); Python, Java and C++ need a [code sandbox](#deploy) (on a Mac it is built in, if the language is installed).
+`npm start` runs in **demo mode**: any email address signs in, with no password (staff accounts excepted). Run `DEMO_LOGIN=0 npm start` for real passwords; the Docker image always uses them. Speech-to-text needs a one-time [model download](#speech-to-text-optional); Python, Java and C++ need a [code sandbox](#deploy) (on a Mac it is built in, if the language is installed).
 
 Details: `prep/README.md` (what each part does) and `docs/prep/DESIGN.md` (design and rules).
 
@@ -192,7 +192,7 @@ Ticked means done and checked. Last updated 2026-12-25.
 **1. Prototype**
 - [x] Engine phases 0 to 7 built (see [Phase summary](#phase-summary))
 - [x] Taiyaar app: lessons, system design, technical round, interview room
-- [x] Automated tests: 98 engine, 54 app
+- [x] Automated tests: 98 engine, 55 app
 
 **2. Public practice app**
 - [x] Navigation, interview, editor, phone layout and error-leak bugs fixed
@@ -352,7 +352,7 @@ Studies (each writes JSON to `results/`): `studies/phase2_recovery.py`, `phase2_
 
 ## Records
 
-- Decision log: `docs/decision_log.md` (D-001 to D-068).
+- Decision log: `docs/decision_log.md` (D-001 to D-069).
 - Model cards: `docs/model_cards/`.
 - Datasheets: `docs/datasheets/`.
 - Dataset registry: `data/registry.json`.

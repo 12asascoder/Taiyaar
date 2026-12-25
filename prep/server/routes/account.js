@@ -52,6 +52,24 @@ export function account(db) {
     res.status(201).json({ email: email.toLowerCase(), role: 'candidate', csrf: startSession(db, res, id) })
   })
 
+  // Display mode only (DEMO_LOGIN=1, set by `npm start`, never by the Docker image): an email alone signs in.
+  // Staff accounts hold other people's data, so those still need their password.
+  r.post('/auth/demo', async (req, res) => {
+    if (process.env.DEMO_LOGIN !== '1') throw new Refuse(404, 'not found')
+    sameOrigin(req)
+    const email = check(req.body, { email: creds.email }).email.toLowerCase()
+    limit(`demo-login:${req.ip}`, 60, 900)
+    const found = () => db.one('SELECT id, email, role FROM users WHERE email = ?', email)
+    if (!found()) {
+      const salt = crypto.randomBytes(16)
+      db.run('INSERT OR IGNORE INTO users(email, pass, salt, created) VALUES(?,?,?,?)', email, await hash(crypto.randomUUID(), salt), salt, Date.now())
+    }
+    const u = found()
+    if (u.role !== 'candidate') throw new Refuse(403, 'This account needs its password.')
+    audit(db, u.id, 'auth.demo')
+    res.json({ email: u.email, role: u.role, csrf: startSession(db, res, u.id) })
+  })
+
   r.post('/auth/login', async (req, res) => {
     sameOrigin(req)
     const { email, password } = check(req.body, creds)

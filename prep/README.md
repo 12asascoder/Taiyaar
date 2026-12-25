@@ -5,10 +5,10 @@ React + Express app inside Taiyaar Agent. Design: `docs/prep/DESIGN.md`.
 ```bash
 cd prep
 npm start        # builds the React app and serves it with the API on http://localhost:8710
-npm test         # 54 tests: scorer, delivery, server, sign-in, assessments, sandbox, speech-to-text worker
+npm test         # 55 tests: scorer, delivery, server, sign-in, assessments, sandbox, speech-to-text worker
 ```
 
-The app needs an account: create one on the first screen.
+The app needs a sign-in. `npm start` is in demo mode (any email, no password); `DEMO_LOGIN=0 npm start` asks for real passwords.
 
 ```bash
 node server/admin.js role <email> recruiter   # or admin

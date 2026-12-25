@@ -5,7 +5,7 @@
   "scripts": {
     "dev:web": "vite",
     "build": "vite build",
-    "start": "vite build && node server/index.js",
+    "start": "export DEMO_LOGIN=${DEMO_LOGIN:-1}; vite build && node server/index.js",
     "test": "npm run build && node --test test/*.test.js test/*.test.ts"
   },
   "dependencies": {
