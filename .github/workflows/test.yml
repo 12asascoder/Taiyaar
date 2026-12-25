@@ -16,15 +16,32 @@ jobs:
       - run: python3 -m unittest discover -s tests -v
       - run: npm ci && npm test
         working-directory: prep
+  audit:
+    runs-on: ubuntu-latest   # known-vulnerable dependencies and committed secrets
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.14"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: python3 tools/secret_scan.py
+      - run: npm ci && npm audit --audit-level=high
+        working-directory: prep
+      - run: pip install pip-audit && pip-audit -r requirements.txt
   image:
     runs-on: ubuntu-latest   # builds and smoke-tests the image that gets deployed
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
       - run: docker build -t taiyaar .
       - run: |
           docker run -d -p 8710:8710 --name app taiyaar
           for i in $(seq 30); do curl -sf localhost:8710/healthz && break; sleep 1; done
-          curl -sf localhost:8710/ | grep -q Taiyaar
-          curl -sf -H 'Content-Type: application/json' localhost:8710/api/engine/coding-review \
-            -d '{"events":[{"family":"session","type":"started","ts":1,"payload":{}},{"family":"editor","type":"insert","ts":2,"payload":{"n":200,"via":"paste"}},{"family":"editor","type":"submitted","ts":3,"payload":{"answer_len":200}}]}' | grep -q score
+          node prep/scripts/smoke.mjs http://localhost:8710 || { docker logs app; exit 1; }
+      - name: Attack the Docker sandbox
+        run: |
+          for image in python:3.14-slim node:24-slim eclipse-temurin:21 gcc:14; do docker pull -q $image; done
+          node --test prep/test/sandbox.test.js

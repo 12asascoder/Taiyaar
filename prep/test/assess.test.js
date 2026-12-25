@@ -157,7 +157,7 @@ test('assessment: server owns problem, clock and tests; a person decides', async
   assert.equal((await alice.post('/api/join', { code: asm.code, lang: 'python' })).data.done, true)
 })
 
-test('attack: code with no matching history is flagged, and a copied solution is matched', async () => {
+test('attack: code submitted with no edit history is flagged', async () => {
   const v = (await bob.post('/api/join', { code: asm.code, lang: 'javascript' })).data
   const id = [...byId.values()].find(p => p.title === v.problem.title).id
   const code = solution(id)
@@ -188,7 +188,7 @@ test('proctored mode needs consent; snapshots are encrypted, owner-only and audi
 
 test('payments: only a correctly signed, fresh, unrepeated webhook changes the plan', async () => {
   const c = await signUp('pay@example.com')
-  const user = 1 + Number((await c.post('/api/pay/checkout')).data.url.split('=')[1]) - 1
+  const user = Number((await c.post('/api/pay/checkout')).data.url.split('=')[1])
   const body = JSON.stringify({ id: 'evt_1', type: 'checkout.completed', user })
   const hook = (mac, ts = Math.floor(Date.now() / 1000)) => client().post('/api/pay/webhook', body, { 'X-Signature': `${ts}.${mac ?? sign('whsec-test', `${ts}.${body}`)}` })
   assert.equal((await hook('0'.repeat(64))).status, 401)

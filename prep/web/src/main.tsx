@@ -11,6 +11,7 @@ import Standards from './pages/Standards'
 import Systems from './pages/Systems'
 import Technical, { ProblemPage } from './pages/Technical'
 import Interview from './pages/Interview'
+import { Contact, Privacy } from './pages/Legal'
 
 function Shell() {
   const [dark, setDark] = useStored('dark', false)
@@ -39,9 +40,12 @@ function Shell() {
           <Route path="/technical" element={<Technical />} />
           <Route path="/technical/:id" element={<ProblemPage />} />
           <Route path="/interview" element={<Interview />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<p>Page not found. <Link to="/">Go home</Link></p>} />
         </Routes>
       </main>
+      <footer className="foot"><Link to="/privacy">Privacy</Link> · <Link to="/contact">Contact</Link></footer>
       <button className="totop" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Back to top">↑</button>
     </>
   )

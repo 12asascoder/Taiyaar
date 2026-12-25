@@ -47,10 +47,13 @@ function exec(argv, { input = '', wallMs, cwd, onKill }) {
 }
 
 // The compiler needs to start helper processes; the candidate's program does not, so a fork bomb cannot start.
-const profile = (dir, compiling) => `(version 1)(allow default)(deny network*)${compiling ? '' : '(deny process-fork)'}
+// Language runtimes installed under a home folder (CI tool caches, conda) still need to read their own files.
+const runtimeRead = bin => { const root = path.dirname(path.dirname(bin)); return root !== os.homedir() && root.split('/').length > 3 ? `(subpath "${root}")` : '' }
+
+const profile = (dir, compiling, bin) => `(version 1)(allow default)(deny network*)${compiling ? '' : '(deny process-fork)'}
 (deny file-write*)(allow file-write* (subpath "${dir}") (literal "/dev/null"))
 (deny file-read-data (subpath "/Users") (subpath "/Volumes") (subpath "/private/etc") (subpath "/private/tmp"))
-(allow file-read-data (subpath "${dir}"))`
+(allow file-read-data (subpath "${dir}") ${runtimeRead(bin)})`
 
 function command(kind, lang, argv, dir, writable) {
   if (kind === 'sandbox-exec') {
@@ -58,7 +61,7 @@ function command(kind, lang, argv, dir, writable) {
     // javac and java start helper processes on some JDK shims, so resolve the real binary
     const real = lang === 'java' ? `${execFileSync('/usr/libexec/java_home').toString().trim()}/bin/${argv[0]}` : realpathSync(tool)
     const sh = `ulimit -t ${writable ? 20 : LIMITS.cpuSeconds + (lang === 'java' ? 1 : 0)}; ulimit -f 20480; exec "$@"`
-    return { argv: ['/usr/bin/sandbox-exec', '-p', profile(dir, writable), '/bin/sh', '-c', sh, 'sh', real, ...argv.slice(1)] }
+    return { argv: ['/usr/bin/sandbox-exec', '-p', profile(dir, writable, real), '/bin/sh', '-c', sh, 'sh', real, ...argv.slice(1)] }
   }
   const name = 'run-' + crypto.randomBytes(8).toString('hex')
   const cpu = writable ? 20 : LIMITS.cpuSeconds + (lang === 'java' ? 1 : 0)

@@ -19,7 +19,10 @@ COPY prep/shared prep/shared
 COPY tools/taiyaar_engine.py tools/
 COPY twin/integrity.py twin/trust.py twin/stats.py twin/schema.py twin/
 COPY models/integrity_gbm.json models/integrity_release.json models/
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=8710 PYTHONDONTWRITEBYTECODE=1
+# Accounts and assessments live in /data: mount a persistent volume there or they are lost on redeploy.
+# There is no code sandbox inside this container, so assessments refuse to start here (see BLOCKED.md).
+RUN mkdir /data && chown nobody /data
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=8710 PYTHONDONTWRITEBYTECODE=1 DB_PATH=/data/taiyaar.db
 USER nobody
 EXPOSE 8710
 WORKDIR /app/prep
