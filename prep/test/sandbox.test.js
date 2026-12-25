@@ -23,7 +23,10 @@ test('all four languages read stdin and write stdout', async () => {
     java: 'public class Main{public static void main(String[] a){var s=new java.util.Scanner(System.in);System.out.println(s.nextInt()+s.nextInt());}}',
     cpp: '#include <iostream>\nint main(){int a,b;std::cin>>a>>b;std::cout<<a+b<<"\\n";}',
   }
-  for (const [lang, src] of Object.entries(programs)) assert.equal((await one(lang, src, '2 3\n')).stdout.trim(), '5', lang)
+  for (const [lang, src] of Object.entries(programs)) {
+    const r = await one(lang, src, '2 3\n')
+    assert.equal(r.stdout.trim(), '5', `${lang}: ${r.reason} ${r.stderr}`)
+  }
 })
 
 test('no network', async () => {
