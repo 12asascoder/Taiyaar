@@ -16,6 +16,7 @@ COPY --from=build /app/prep/node_modules prep/node_modules
 COPY --from=build /app/prep/dist prep/dist
 COPY prep/server prep/server
 COPY prep/shared prep/shared
+COPY prep/web/src/content/problems.ts prep/web/src/content/
 COPY tools/taiyaar_engine.py tools/
 COPY twin/integrity.py twin/trust.py twin/stats.py twin/schema.py twin/
 COPY models/integrity_gbm.json models/integrity_release.json models/

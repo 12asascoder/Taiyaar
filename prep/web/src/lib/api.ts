@@ -22,7 +22,7 @@ export function useMe() {
   return { me, reload }
 }
 
-const SYNCED = /^(solved|quiz|interviews|dark|lesson:[\w/.-]{1,120}(:pre)?|code:[\w-]{1,60}|demo:tasks)$/
+const SYNCED = /^(solved|quiz|interviews|dark|lesson:[\w/.-]{1,120}(:pre)?|code:[\w-]{1,60}|lang|demo:tasks)$/
 const merge = (server: any, local: any) => Array.isArray(local) && Array.isArray(server)
   ? [...new Map([...server, ...local].map(x => [JSON.stringify(x), x])).values()]
   : local && server && typeof local === 'object' && typeof server === 'object' ? { ...server, ...local } : local ?? server

@@ -3,6 +3,8 @@ import express, { Router } from 'express'
 import crypto from 'node:crypto'
 import { promisify } from 'node:util'
 import { Refuse, check, limit, sameSecret, sameOrigin, startSession, endSession, requireUser, audit } from '../lib/security.js'
+import { runPractice } from '../lib/practice.js'
+import { Unavailable } from '../lib/sandbox.js'
 import { payments, identity } from '../lib/providers.js'
 import { score } from '../../shared/scorer.js'
 
@@ -65,12 +67,17 @@ export function account(db) {
   })
 
   r.get('/auth/me', user, (req, res) => res.json({ email: req.user.email, role: req.user.role, plan: req.user.plan, csrf: req.user.csrf }))
+  // practice problems in Python, Java or C++: running code on the server needs a signed-in user
+  r.post('/practice/run', user, async (req, res) => {
+    limit(`practice:${req.user.id}`, 30, 600)
+    try { res.json(await runPractice(req.body ?? {})) } catch (e) { if (e instanceof Unavailable) throw new Refuse(503, e.message); throw e }
+  })
   r.post('/auth/logout', user, (req, res) => { endSession(db, req, res); res.status(204).end() })
 
   r.get('/progress', user, (req, res) => res.json(JSON.parse(db.one('SELECT data FROM progress WHERE user_id = ?', req.user.id)?.data ?? '{}')))
   r.put('/progress', user, (req, res) => {
     const data = req.body
-    const allowed = k => /^(solved|quiz|interviews|dark|lesson:[\w/.-]{1,120}(:pre)?|code:[\w-]{1,60}|demo:tasks)$/.test(k)
+    const allowed = k => /^(solved|quiz|interviews|dark|lesson:[\w/.-]{1,120}(:pre)?|code:[\w-]{1,60}|lang|demo:tasks)$/.test(k)
     if (!data || typeof data !== 'object' || Array.isArray(data) || !Object.keys(data).every(allowed) || JSON.stringify(data).length > 200_000) throw new Refuse(400, 'invalid progress')
     db.run('INSERT INTO progress VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data', req.user.id, JSON.stringify(data))
     res.status(204).end()

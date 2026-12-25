@@ -3,17 +3,18 @@ import sys
 import time
 from pathlib import Path
 
-import soundfile as sf
-import numpy as np
-import torch
-from scipy.signal import resample_poly
-from transformers import pipeline
-
 MODEL_NAME = "distil-whisper/distil-small.en"
 TARGET_RATE = 16000
 
 
 def transcribe_audio(audio_path):
+    # imported here so asr/serve.py can use MODEL_NAME without the command-line tool's extra libraries
+    import numpy as np
+    import soundfile as sf
+    import torch
+    from scipy.signal import resample_poly
+    from transformers import pipeline
+
     path = Path(audio_path)
 
     if not path.exists():

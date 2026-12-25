@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { findProject, stepLabel, type Step } from '../content/projects'
 import { Code } from '../components/Code'
 import { useStored } from '../lib/progress'
+import NextStep from '../components/NextStep'
 
 export default function Lesson() {
   const { lang, stack, project, step } = useParams()
@@ -34,8 +35,9 @@ export default function Lesson() {
         <button disabled={i === 0} onClick={() => nav(base + i)}>← Previous</button>
         {i < p.steps.length - 1
           ? <button className="primary" onClick={() => nav(base + (i + 2))}>Next: {stepLabel(p.steps[i + 1])} →</button>
-          : <Link className="btn primary" to="/technical">Lesson complete. Practise the technical round →</Link>}
+          : <span className="ok">✓ Lesson complete</span>}
       </div>
+      {i === p.steps.length - 1 && <NextStep after="lesson" current={`${lang}/${stack}/${project}`} />}
     </>
   )
 }

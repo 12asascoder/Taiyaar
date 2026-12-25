@@ -6,7 +6,9 @@ import { readFileSync } from 'node:fs'
 import crypto from 'node:crypto'
 import { score } from '../shared/scorer.js'
 import { openDb } from './lib/db.js'
-import { headers, limit, Refuse } from './lib/security.js'
+import { headers, limit, sameOrigin, Refuse } from './lib/security.js'
+import * as asr from './lib/asr.js'
+import { questionsFor } from './lib/repo.js'
 import { review } from './lib/engine.js'
 import { account, paymentWebhook } from './routes/account.js'
 import { assess, purge } from './routes/assess.js'
@@ -23,7 +25,15 @@ setInterval(() => purge(db), 3600_000).unref()
 app.post('/api/pay/webhook', ...paymentWebhook(db)) // signature-authenticated; needs the raw body
 app.use(express.json({ limit: '1mb' }))
 app.get('/healthz', (_req, res) => res.json({ ok: true }))
-app.get('/api/config', (_req, res) => res.json({ contact: process.env.CONTACT_EMAIL ?? null }))
+app.get('/api/config', async (_req, res) => res.json({ contact: process.env.CONTACT_EMAIL ?? null, speechToText: await asr.available() }))
+// Practice is anonymous, so this is limited by address; one answer of up to about five minutes per request.
+app.post('/api/transcribe', (req, _res, next) => { sameOrigin(req); limit(`asr:${req.ip}`, 30, 600); next() }, express.raw({ type: 'audio/wav', limit: '10mb' }),
+  async (req, res) => res.json({ text: await asr.transcribe(req.body) }))
+process.on('exit', asr.stop)
+app.post('/api/repo', express.json({ limit: '2kb' }), async (req, res) => {
+  sameOrigin(req); limit(`repo:${req.ip}`, 10, 600)
+  res.json(await questionsFor(req.body?.url))
+})
 app.use('/api', account(db), assess(db))
 
 app.get('/api/interview/tracks', (_req, res) =>

@@ -9,7 +9,8 @@ export function Privacy() {
       <ul>
         <li>History stays in this browser. The server stores nothing about you.</li>
         <li>Answer text is sent to be scored and is not kept. Coding reviews send typing timing and sizes, not code.</li>
-        <li>The camera is a self-view. Audio is measured on your device. If you turn on speech-to-text, your browser may send audio to its own provider.</li>
+        <li>The camera is a self-view. Audio is measured on your device. Speech-to-text is off unless you choose it. Taiyaar’s option sends the recorded answer to this server, which turns it into text and deletes the audio at once. The browser’s option may send audio to the browser’s own provider.</li>
+        <li>If you paste a GitHub link, this server reads that public repository from GitHub to write questions. It is not stored, and your typed answers are checked in your browser.</li>
       </ul>
       <h2>Assessment mode (account)</h2>
       <ul>

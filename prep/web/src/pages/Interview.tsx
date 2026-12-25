@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useRecording } from '../components/useRecording'
+import NextStep from '../components/NextStep'
+import { useRecording, type TranscriptSource } from '../components/useRecording'
 import CodePanel, { type CodingResult } from '../components/CodePanel'
 import { describe, type DeliveryStats } from '../lib/delivery'
 import { textSignals, transcriptSupported } from '../lib/transcript'
@@ -13,7 +14,7 @@ type Track = { id: string; title: string; blurb: string; questions: Q[] }
 type Score = { words: number; coverage: number | null; followup: string; notes: string[]; star: Record<string, boolean> | null
   points: { id: string; label: string; covered: boolean; score: number }[]; model: string }
 type Turn = { q: Q; answer: string; followupAnswer?: string; score: Score; delivery: DeliveryStats | null; text: ReturnType<typeof textSignals> | null }
-type Settings = { mic: boolean; camera: boolean; delivery: boolean; transcript: boolean; voice: boolean; handsFree: boolean }
+type Settings = { mic: boolean; camera: boolean; delivery: boolean; transcript: TranscriptSource; voice: boolean; handsFree: boolean }
 
 // Technical tracks end with a coding exercise in the room's own editor.
 const CODING: Record<string, string> = { frontend: 'palindrome', backend: 'two-sum' }
@@ -22,7 +23,7 @@ export default function Interview() {
   const [tracks, setTracks] = useState<Track[]>([])
   const [loadError, setLoadError] = useState('')
   const [track, setTrack] = useState<Track | null>(null)
-  const [s, setS] = useState<Settings>({ mic: true, camera: true, delivery: true, transcript: false, voice: false, handsFree: true })
+  const [s, setS] = useState<Settings>({ mic: true, camera: true, delivery: true, transcript: 'off', voice: false, handsFree: true })
   useEffect(() => { fetch('/api/interview/tracks').then(r => r.json()).then(setTracks).catch(() => setLoadError('Could not reach the server.')) }, [])
 
   if (track) return <Room track={track} settings={s} setSettings={setS} onExit={() => setTrack(null)} />
@@ -43,18 +44,26 @@ export default function Interview() {
 }
 
 function SettingsList({ s, set }: { s: Settings; set: (s: Settings) => void }) {
+  const [server, setServer] = useState(false)
+  useEffect(() => { fetch('/api/config').then(r => r.json()).then(c => setServer(Boolean(c.speechToText))).catch(() => {}) }, [])
   return (
     <div className="settings">
       <label><input type="checkbox" checked={s.camera} onChange={e => set({ ...s, camera: e.target.checked })} /> Show my camera. It is a self-view only, so the interview feels real: nothing is recorded, sent or analysed.</label>
-      <label><input type="checkbox" checked={s.mic} onChange={e => set({ ...s, mic: e.target.checked })} /> Use my microphone. You answer out loud; pace and pauses are measured on this device, and no audio is recorded or sent.</label>
+      <label><input type="checkbox" checked={s.mic} onChange={e => set({ ...s, mic: e.target.checked })} /> Use my microphone. You answer out loud; pace and pauses are measured on this device. No audio leaves it unless you choose a speech-to-text option below.</label>
       <label><input type="checkbox" checked={s.handsFree} disabled={!s.mic} onChange={e => set({ ...s, handsFree: e.target.checked })} /> Hands-free: start listening when the Taiyaar Agent finishes speaking, and end my turn after about 2.5 s of silence</label>
       {voiceSupported && <label><input type="checkbox" checked={s.voice} onChange={e => set({ ...s, voice: e.target.checked })} /> Let the Taiyaar Agent speak with this device’s built-in voice (optional)</label>}
       {s.voice && <p className="notice small">The voice is your operating system’s speech voice, not a Taiyaar model. Only a voice that runs on this device is used; if there is none, questions are shown as text.</p>}
       <label><input type="checkbox" checked={s.delivery} onChange={e => set({ ...s, delivery: e.target.checked })} /> Show delivery measurements (turn off to focus on content only)</label>
-      {transcriptSupported
-        ? <label><input type="checkbox" checked={s.transcript} disabled={!s.mic} onChange={e => set({ ...s, transcript: e.target.checked })} /> Turn my speech into text with the browser’s speech recognition. Needed for feedback on <i>what</i> you said; without it you get delivery feedback only.</label>
-        : <p className="small muted">This browser has no speech recognition, so the Taiyaar Agent can give delivery feedback (pace, pauses) but cannot score what you said.</p>}
-      {s.transcript && <p className="notice small">The browser’s speech recognition is not part of this platform. Chrome and Edge may send your audio to Google or Microsoft to transcribe it.</p>}
+      {server || transcriptSupported
+        ? <label>Speech to text, needed for feedback on <i>what</i> you said{' '}
+          <select value={s.transcript} disabled={!s.mic} onChange={e => set({ ...s, transcript: e.target.value as TranscriptSource })}>
+            <option value="off">Off (delivery feedback only)</option>
+            {server && <option value="server">Taiyaar’s speech-to-text</option>}
+            {transcriptSupported && <option value="browser">My browser’s speech recognition</option>}
+          </select></label>
+        : <p className="small muted">No speech-to-text is available here, so the Taiyaar Agent can give delivery feedback (pace, pauses) but cannot score what you said.</p>}
+      {s.transcript === 'server' && <p className="notice small">Your recorded answer is sent to this Taiyaar server, turned into text there with the distil-whisper model (not built by us), and the audio is deleted at once. English only. The words appear after you finish.</p>}
+      {s.transcript === 'browser' && <p className="notice small">The browser’s speech recognition is not part of this platform. Chrome and Edge may send your audio to Google or Microsoft to transcribe it.</p>}
     </div>
   )
 }
@@ -98,12 +107,14 @@ function Room({ track, settings: s, setSettings, onExit }: { track: Track; setti
   // Spoken answers only. The words come from the opt-in browser transcript; without it only delivery is measured.
   async function endTurn() {
     if (!r.recording) return
+    setBusy(true)
     const out = await r.stop()
-    if (phase !== 'ask') return
+    setBusy(false)
+    if (!out || phase !== 'ask') return
     const words = out.text.trim()
     if (words) return submit(words, out.stats)
     if (!out.stats?.spoke) { setErr('I didn’t hear anything. Press the microphone and answer out loud.'); return }
-    if (s.transcript && !out.transcriptFailed) { setErr('I heard you but couldn’t make out the words. Please answer again.'); if (s.handsFree) listen(); return }
+    if (s.transcript !== 'off' && !out.transcriptFailed) { setErr('I heard you but couldn’t make out the words. Please answer again.'); if (s.handsFree) listen(); return }
     setCurrent({ q, answer: '', delivery: out.stats, text: null, score: { words: 0, coverage: null, followup: '', star: null, points: [], model: 'content not scored',
       notes: ['What you said was not scored: speech-to-text was off or unavailable, so there is insufficient evidence about the content. Delivery is measured below.'] } })
     setPhase('feedback')
@@ -180,7 +191,7 @@ function Room({ track, settings: s, setSettings, onExit }: { track: Track; setti
           {r.error && <p className="small bad">{r.error}</p>}
           {phase === 'feedback' && current && <Feedback turn={current} showDelivery={s.delivery} />}
           {showCode && codeResult && phase !== 'done' && <CodeFeedback res={codeResult} />}
-          {phase === 'done' && <Summary turns={turns} code={codeResult} showDelivery={s.delivery} />}
+          {phase === 'done' && <><Summary turns={turns} code={codeResult} showDelivery={s.delivery} /><NextStep after="interview" /></>}
         </div>
         {(codeOpen || editorUsed) && <CodePanel hidden={!codeOpen} problemId={problem} onSubmitted={coded} onClose={() => setCodeOpen(false)} />}
         {!codeOpen && <SelfView on={s.camera} level={r.level} />}
@@ -207,7 +218,7 @@ function Room({ track, settings: s, setSettings, onExit }: { track: Track; setti
           <svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5" /></svg></button>
         {codeOpen && phase !== 'code' && <select value={problem} onChange={e => setProblem(e.target.value)} aria-label="Coding problem">
           {PROBLEMS.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</select>}
-        <button className="end" onClick={() => { if (r.recording) r.stop(); onExit() }} aria-label="Leave the interview">
+        <button className="end" onClick={() => { if (r.recording) r.stop(true); onExit() }} aria-label="Leave the interview">
           <svg viewBox="0 0 24 24"><path d="M3 15c5-5 13-5 18 0l-3 3-3-2v-2a9 9 0 0 0-6 0v2l-3 2z" /></svg></button>
       </nav>
     </div>

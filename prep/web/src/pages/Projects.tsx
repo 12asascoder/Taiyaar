@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { LANGUAGES } from '../content/projects'
 import { load } from '../lib/progress'
+import RepoInterview from '../components/RepoInterview'
 
 export default function Projects() {
   const { lang, stack } = useParams()
@@ -9,6 +10,8 @@ export default function Projects() {
   return (
     <>
       <div className="crumbs"><Link to="/">Home</Link> › Learn by project</div>
+      <RepoInterview />
+      <p className="muted">Or build a sample project step by step:</p>
       <h2>1. Choose a language</h2>
       <div className="grid">
         {LANGUAGES.map(x => (

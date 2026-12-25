@@ -4,7 +4,7 @@
 
 ```bash
 cd prep && npm start      # builds and serves http://localhost:8710
-cd prep && npm test       # 47 tests: scorer, delivery, server, assessments, sandbox attacks
+cd prep && npm test       # 53 tests: scorer, delivery, server, assessments, sandbox attacks
 ```
 
 Details: `prep/README.md` (what each part does) and `docs/prep/DESIGN.md` (design and rules).
@@ -36,7 +36,7 @@ flowchart LR
   UI -- typing timing, paste sizes --> E --> P --> M
 ```
 
-The diagram shows practice mode, where audio and video never reach our server. With the opt-in speech-to-text on, the browser may send audio to its own provider.
+The diagram shows practice mode, where video never reaches our server, and audio does only if you choose Taiyaar's speech-to-text. With the opt-in speech-to-text on, the browser may send audio to its own provider.
 
 ### One interview turn and the coding review
 
@@ -172,7 +172,7 @@ Ticked means done and checked. Last updated 2026-12-25.
 **1. Prototype**
 - [x] Engine phases 0 to 7 built (see [Phase summary](#phase-summary))
 - [x] Taiyaar app: lessons, system design, technical round, interview room
-- [x] Automated tests: 98 engine, 47 app
+- [x] Automated tests: 98 engine, 53 app
 
 **2. Public practice app**
 - [x] Navigation, interview, editor, phone layout and error-leak bugs fixed
@@ -215,6 +215,8 @@ What still needs a person is in [BLOCKED.md](BLOCKED.md); threats and remaining 
 | System design | Building blocks, then TinyURL with a slider from 100 to 50 million users that changes the architecture and the traffic estimates |
 | Technical round | 8 timed coding problems run against real tests in the browser, with hints and approaches; a concepts quiz |
 | Interview round | A full-screen, voice-only interview room (below) |
+| Practice languages | Technical problems in JavaScript (in the browser), or Python, Java and C++ (server sandbox, sign-in needed) |
+| Your own project | Paste a public GitHub link and answer questions about its parts, dependencies and files (rule-based, not an AI model) |
 | Account (optional) | Progress across devices, data export and deletion |
 | Coaching (signed in) | Questions picked from a résumé or job description, and booking a human interviewer |
 
@@ -226,7 +228,8 @@ What still needs a person is in [BLOCKED.md](BLOCKED.md); threats and remaining 
 - **Camera:** a self-view only, so the room feels real. Nothing is recorded, sent or analysed.
 - **Privacy:** without an account, practice history stays in the browser and the server keeps nothing about learners.
 
-**Exceptions to "own models only", both opt-in and off by default:**
+**Exceptions to "own models only", all opt-in and off by default:**
+- Taiyaar's speech-to-text (D-067), built on the third-party `distil-whisper/distil-small.en` model. The answer is sent to our server, transcribed there and deleted. It appears only when the server has the library and model installed (below).
 - The browser's speech-to-text (D-056), needed to score *what* was said. Chrome and Edge may send the audio to Google or Microsoft. With it off, content is reported as insufficient evidence and only delivery is measured.
 - The operating system's on-device voice for the agent (D-061). A cloud voice is never used.
 
@@ -234,6 +237,24 @@ What still needs a person is in [BLOCKED.md](BLOCKED.md); threats and remaining 
 - The coverage model checks key points, not correctness.
 - The pace estimate correlates 0.71 with counted syllables on read speech and has not been checked on laptop microphones.
 - The integrity detector was tested on synthetic sessions only (see the known limitation below).
+
+## Speech-to-text (optional)
+
+Built by Sarthak in `asr/`. To turn it on, install the library and fetch the model once, then restart the app:
+
+```bash
+pip install transformers
+```
+
+```bash
+python3 -c "from huggingface_hub import snapshot_download as d; d('distil-whisper/distil-small.en', allow_patterns=['*.json', '*.txt', 'model.safetensors'])"
+```
+
+```bash
+python3 asr/serve.py --check
+```
+
+No output from the last command means it is ready, and the interview room then offers **Taiyaar's speech-to-text**. Set `ASR=off` to disable it. English only; not tested for accuracy here.
 
 ## Behind Taiyaar: the Taiyaar Agent engine
 
@@ -305,11 +326,11 @@ Studies (each writes JSON to `results/`): `studies/phase2_recovery.py`, `phase2_
 | Fully own-model voice interview | Our own speech-to-text (to score answers without the browser transcript) and our own voice; both need licensed speech data and training |
 | Delivery feedback checked on real conditions | Consented recordings from laptop microphones and spontaneous answers |
 | Legal sign-off | Counsel on L-01 to L-12 (`docs/phase0/07_legal_review.md`) |
-| Speech-to-text in the app | `asr/` is a local prototype that downloads a third-party model (`distil-whisper/distil-small.en`). It is not wired into the app, has no tests, and needs a decision-log exception to the own-models rule |
+| Speech-to-text tested with its real model, and on real voices | The model download below, then recordings to check accuracy across accents. The deployed image does not include it |
 
 ## Records
 
-- Decision log: `docs/decision_log.md` (D-001 to D-066).
+- Decision log: `docs/decision_log.md` (D-001 to D-067).
 - Model cards: `docs/model_cards/`.
 - Datasheets: `docs/datasheets/`.
 - Dataset registry: `data/registry.json`.

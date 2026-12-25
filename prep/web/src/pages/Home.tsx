@@ -8,7 +8,7 @@ export default function Home() {
   const sessions = load<unknown[]>('interviews', []).length
   const projects = LANGUAGES.flatMap(l => l.stacks.flatMap(s => s.projects)).length
   const cards = [
-    { to: '/projects', title: 'Learn by project', text: 'Pick a language and a stack, then build a real project step by step.', meta: `${LANGUAGES.length} languages · ${projects} projects`, cta: 'Choose a language' },
+    { to: '/projects', title: 'Learn by project', text: 'Paste your GitHub repository and answer interview questions about it, or build a sample project step by step.', meta: `Your repo · ${projects} sample projects`, cta: 'Start' },
     { to: '/systems', title: 'System design', text: 'Learn the building blocks, then watch TinyURL grow from 100 to 50 million users.', meta: '1 system · fundamentals', cta: 'Explore systems' },
     { to: '/technical', title: 'Technical round', text: 'Timed coding problems with real tests, hints and explained solutions.', meta: `${PROBLEMS.length} problems · ${solved} solved`, cta: 'Start practising' },
     { to: '/interview', title: 'Interview round', text: 'Answer out loud. Get feedback on what you covered and how you delivered it.', meta: `3 tracks · ${sessions} sessions`, cta: 'Start a mock interview' },
