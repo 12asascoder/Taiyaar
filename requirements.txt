@@ -1,0 +1,7 @@
+# Versions the tests and studies were run with (Python 3.14).
+numpy==2.5.5
+torch==2.15.0
+pillow==13.0.0
+# studies only (dataset preparation)
+pyarrow==26.0.1
+rdata==1.1.0

@@ -135,7 +135,12 @@ input[type=range] { width: 100%; accent-color: var(--accent) }
 .drawer .log { flex: 1; overflow: auto } .drawer .log p { font-size: 14px; margin: 0 0 12px; line-height: 1.45 } .drawer .log span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px }
 .drawer .log .you { color: #8ab4ff }
 .drawer form { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid #3a3a3c } .drawer textarea { background: #000 }
+.codepanel[hidden] { display: none }
 .popover { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); width: min(560px, 92vw); background: rgba(28, 28, 30, .96); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid #3a3a3c; border-radius: 16px; padding: 18px 20px; z-index: 5 }
 .settings { display: flex; flex-direction: column; gap: 10px; font-size: 15px }
-@media (max-width: 860px) { .stage, .room.coding .stage { grid-template-columns: 1fr; padding: 0 20px 130px; align-content: start; overflow: auto } .pip { display: none } }
+@media (max-width: 860px) { .stage, .room.coding .stage { grid-template-columns: minmax(0, 1fr); padding: 0 20px 130px; align-content: start; overflow: auto } .pip { display: none }
+  .stage, .room.coding .stage { grid-auto-rows: max-content } .agent, .codepanel { max-height: none; overflow: visible } .room-top { flex-wrap: wrap } }
+@media (max-width: 480px) { .top { height: auto; flex-wrap: wrap; gap: 4px 12px; padding: 10px 16px }
+  .topnav { order: 1; width: 100%; margin: 0; justify-content: space-between } .icon { margin-left: auto }
+  .dock { width: max-content; gap: 6px } .dock button { width: 44px; height: 44px } .dock select { height: 44px; width: 96px } }
 .heard { font-size: 15px; color: #e8e8ed; background: #1c1c1e; border-radius: 14px; padding: 12px 16px; margin: 0 0 14px }

@@ -11,7 +11,7 @@ export type EngineReview = {
 export type CodingResult = { problem: string; passed: number; total: number; seconds: number; review: EngineReview | null; reviewError?: string }
 
 /** The coding environment inside the interview room. The Taiyaar Agent engine reviews the session when it is submitted. */
-export default function CodePanel({ problemId, onSubmitted, onClose }: { problemId: string; onSubmitted: (r: CodingResult) => void; onClose: () => void }) {
+export default function CodePanel({ problemId, onSubmitted, onClose, hidden }: { hidden: boolean; problemId: string; onSubmitted: (r: CodingResult) => void; onClose: () => void }) {
   const p = PROBLEMS.find(x => x.id === problemId) ?? PROBLEMS[0]
   const [code, setCode] = useState(p.starter)
   const [res, setRes] = useState<RunResult | null>(null)
@@ -47,7 +47,7 @@ export default function CodePanel({ problemId, onSubmitted, onClose }: { problem
   }
 
   return (
-    <section className="codepanel" aria-label="Coding environment">
+    <section className="codepanel" hidden={hidden} aria-label="Coding environment">
       <header><b>{p.title}</b> <span className="muted small">{p.level} · {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</span>
         <button className="ghost" onClick={onClose} aria-label="Hide the editor">Hide</button></header>
       <p className="small">{p.prompt} <span className="muted">Write <code>{p.fn}</code> in JavaScript.</span></p>

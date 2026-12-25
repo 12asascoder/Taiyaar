@@ -4,7 +4,7 @@
 type Rec = { continuous: boolean; interimResults: boolean; lang: string; start(): void; stop(): void
   onresult: ((e: any) => void) | null; onend: (() => void) | null; onerror: ((e: any) => void) | null }
 
-const Ctor = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition
+const Ctor = (globalThis as any).SpeechRecognition ?? (globalThis as any).webkitSpeechRecognition
 export const transcriptSupported = Boolean(Ctor)
 
 export class Transcriber {
@@ -12,7 +12,7 @@ export class Transcriber {
   private finalText = ''
   private active = false
 
-  start(onText: (finalText: string, interim: string) => void) {
+  start(onText: (finalText: string, interim: string) => void, onFail: (code: string) => void) {
     if (!Ctor) return
     this.finalText = ''
     this.active = true
@@ -30,7 +30,12 @@ export class Transcriber {
       onText(this.finalText, interim)
     }
     rec.onend = () => { if (this.active) try { rec.start() } catch { /* already restarting */ } }
-    rec.onerror = () => {}
+    rec.onerror = e => {
+      // These do not fix themselves: stop restarting and say so. Others (e.g. no-speech) restart in onend.
+      if (!['not-allowed', 'service-not-allowed', 'language-not-supported', 'audio-capture', 'network'].includes(e.error)) return
+      this.active = false
+      onFail(e.error)
+    }
     rec.start()
     this.rec = rec
   }
@@ -42,7 +47,8 @@ export class Transcriber {
   }
 }
 
-export const FILLERS = ['um', 'uh', 'erm', 'hmm', 'you know', 'i mean', 'basically', 'like']
+// Only sounds that are never ordinary words, so the count stays a lower bound.
+export const FILLERS = ['um', 'uh', 'erm', 'hmm']
 
 export function textSignals(text: string) {
   const t = ' ' + text.toLowerCase().replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ') + ' '

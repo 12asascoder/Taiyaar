@@ -1,7 +1,0 @@
-{
-  "version": "0.0.1",
-  "configurations": [
-    {"name": "prep", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "prep", "start"], "port": 8710},
-    {"name": "twin", "runtimeExecutable": "python3", "runtimeArgs": ["run.py", "8701", "8702"], "port": 8701}
-  ]
-}

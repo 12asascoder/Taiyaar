@@ -65,5 +65,12 @@ const dist = path.join(here, '../dist')
 app.use(express.static(dist))
 app.get(/^(?!\/api\/).*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')))
 
+// Errors (e.g. malformed JSON) must not send stack traces or local paths to the client.
+app.use((err, _req, res, _next) => {
+  const status = err.status ?? 500
+  if (status >= 500) console.error(err)
+  res.status(status).json({ error: status < 500 ? 'invalid request' : 'server error' })
+})
+
 const port = Number(process.env.PORT ?? 8710)
 app.listen(port, '127.0.0.1', () => console.log(`Taiyaar on http://localhost:${port}`))

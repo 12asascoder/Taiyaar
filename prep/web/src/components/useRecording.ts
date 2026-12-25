@@ -6,6 +6,7 @@ import { Transcriber } from '../lib/transcript'
 export function useRecording(withTranscript: boolean) {
   const rec = useRef<DeliveryRecorder | null>(null)
   const tr = useRef<Transcriber | null>(null)
+  const trFailed = useRef(false)
   const [recording, setRecording] = useState(false)
   const [level, setLevel] = useState(0)
   const [recent, setRecent] = useState<DeliveryStats | null>(null)
@@ -16,6 +17,7 @@ export function useRecording(withTranscript: boolean) {
   /** onEndOfTurn fires once after the speaker has talked and then been quiet for silenceMs. */
   async function start(onEndOfTurn?: () => void, silenceMs = 2500) {
     setError(''); setText(''); setInterim(''); setRecent(null)
+    trFailed.current = false
     let spoke = false, lastVoice = performance.now(), fired = false
     try {
       rec.current = new DeliveryRecorder()
@@ -27,10 +29,13 @@ export function useRecording(withTranscript: boolean) {
         else if (spoke && !fired && onEndOfTurn && t - lastVoice > silenceMs) { fired = true; onEndOfTurn() }
       })
     } catch (e) {
-      setError('The microphone is not available (' + (e as Error).name + '). You can still type your answer.')
+      setError('The microphone is not available (' + (e as Error).name + '). Allow microphone access and try again, or skip this question.')
       return
     }
-    if (withTranscript) { tr.current = new Transcriber(); tr.current.start((f, i) => { setText(f); setInterim(i) }) }
+    if (withTranscript) { tr.current = new Transcriber(); tr.current.start((f, i) => { setText(f); setInterim(i) }, code => {
+      trFailed.current = true
+      setError('Speech recognition is not available (' + code + '). Only delivery will be measured.')
+    }) }
     setRecording(true)
   }
 
@@ -40,7 +45,7 @@ export function useRecording(withTranscript: boolean) {
     rec.current = null; tr.current = null
     setRecording(false); setLevel(0); setInterim('')
     if (finalText) setText(finalText)
-    return { stats, text: finalText }
+    return { stats, text: finalText, transcriptFailed: trFailed.current }
   }
 
   return { recording, level, recent, text, interim, error, start, stop }

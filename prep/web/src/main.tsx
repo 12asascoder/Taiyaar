@@ -16,7 +16,7 @@ function Shell() {
   const [dark, setDark] = useStored('dark', false)
   const { pathname } = useLocation()
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light' }, [dark])
-  useEffect(() => window.scrollTo(0, 0), [pathname])
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname]) // braces: scrollTo may return a Promise
   return (
     <>
       <header className="top">

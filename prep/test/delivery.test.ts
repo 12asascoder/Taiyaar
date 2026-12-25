@@ -1,6 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { analyse, describe } from '../web/src/lib/delivery.ts'
+import { textSignals } from '../web/src/lib/transcript.ts'
+
+test('ordinary words are not counted as fillers', () => {
+  assert.equal(textSignals('Um, I basically like React, you know').fillerTotal, 1)
+})
 
 // 20 ms frames: syllable-like bumps at a given rate, silences in between
 function speech(seconds: number, perSec: number) {

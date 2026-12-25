@@ -60,3 +60,9 @@ test('Taiyaar Agent engine reviews a coding session: pasted above threshold, typ
   assert.equal(r.above_threshold, false)
   assert.deepEqual(r.evidence, [])
 })
+
+test('malformed JSON gets a plain error, with no stack trace or paths', async () => {
+  const res = await fetch(base + '/api/interview/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{bad' })
+  assert.equal(res.status, 400)
+  assert.deepEqual(await res.json(), { error: 'invalid request' })
+})

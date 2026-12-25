@@ -74,6 +74,8 @@ function Room({ track, settings: s, setSettings, onExit }: { track: Track; setti
   const [chat, setChat] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [codeOpen, setCodeOpen] = useState(false)
+  const [editorUsed, setEditorUsed] = useState(false) // once opened, the editor stays mounted so hiding it keeps the code
+  if (codeOpen && !editorUsed) setEditorUsed(true)
   const [problem, setProblem] = useState(coding ?? 'two-sum')
   const [codeResult, setCodeResult] = useState<CodingResult | null>(null)
   const [showCode, setShowCode] = useState(false)
@@ -101,9 +103,9 @@ function Room({ track, settings: s, setSettings, onExit }: { track: Track; setti
     const words = out.text.trim()
     if (words) return submit(words, out.stats)
     if (!out.stats?.spoke) { setErr('I didn’t hear anything. Press the microphone and answer out loud.'); return }
-    if (s.transcript) { setErr('I heard you but couldn’t make out the words. Please answer again.'); if (s.handsFree) listen(); return }
+    if (s.transcript && !out.transcriptFailed) { setErr('I heard you but couldn’t make out the words. Please answer again.'); if (s.handsFree) listen(); return }
     setCurrent({ q, answer: '', delivery: out.stats, text: null, score: { words: 0, coverage: null, followup: '', star: null, points: [], model: 'content not scored',
-      notes: ['What you said was not scored: speech-to-text is off, so there is insufficient evidence about the content. Delivery is measured below.'] } })
+      notes: ['What you said was not scored: speech-to-text was off or unavailable, so there is insufficient evidence about the content. Delivery is measured below.'] } })
     setPhase('feedback')
   }
   const endRef = useRef(endTurn); endRef.current = endTurn
@@ -141,7 +143,7 @@ function Room({ track, settings: s, setSettings, onExit }: { track: Track; setti
   }
 
   function coded(res: CodingResult) {
-    setCodeResult(res); setCodeOpen(false); setShowCode(true); setLog(l => [...l, { who: 'you', text: `Submitted code for ${res.problem}: ${res.passed} of ${res.total} tests passed.` }])
+    setCodeResult(res); setCodeOpen(false); setEditorUsed(false); setShowCode(true); setLog(l => [...l, { who: 'you', text: `Submitted code for ${res.problem}: ${res.passed} of ${res.total} tests passed.` }])
     if (phase === 'code') setPhase('code-done')
   }
 
@@ -166,7 +168,7 @@ function Room({ track, settings: s, setSettings, onExit }: { track: Track; setti
           {err && <p className="bad small">{err}</p>}
           <div className="row actions">
             {phase === 'intro' && <button className="primary" onClick={() => setPhase('ask')}>I’m ready</button>}
-            {phase === 'ask' && <><button className={r.recording ? 'primary' : 'pill'} onClick={toggleMic} disabled={!s.mic || busy}>{r.recording ? 'I’m done' : 'Answer out loud'}</button>{followMode && <button className="ghost" onClick={next}>Skip the follow-up</button>}</>}
+            {phase === 'ask' && <><button className={r.recording ? 'primary' : 'pill'} onClick={toggleMic} disabled={!s.mic || busy}>{r.recording ? 'I’m done' : 'Answer out loud'}</button>{(followMode || ((!s.mic || r.error) && !r.recording)) && <button className="ghost" onClick={next}>{followMode ? 'Skip the follow-up' : 'Skip this question'}</button>}</>}
             {phase === 'feedback' && <>{!current?.followupAnswer && current?.score.followup && <button className="primary" onClick={() => { setFollowMode(true); setPhase('ask') }}>Answer the follow-up</button>}
               <button className="pill" onClick={next}>{k + 1 < track.questions.length ? 'Next question' : coding && !codeResult ? 'Go to the coding exercise' : 'Finish interview'}</button></>}
             {phase === 'code' && !codeOpen && <button className="primary" onClick={() => setCodeOpen(true)}>Open the editor</button>}
@@ -180,8 +182,8 @@ function Room({ track, settings: s, setSettings, onExit }: { track: Track; setti
           {showCode && codeResult && phase !== 'done' && <CodeFeedback res={codeResult} />}
           {phase === 'done' && <Summary turns={turns} code={codeResult} showDelivery={s.delivery} />}
         </div>
-        {codeOpen ? <CodePanel problemId={problem} onSubmitted={coded} onClose={() => setCodeOpen(false)} />
-          : <SelfView on={s.camera} level={r.level} />}
+        {(codeOpen || editorUsed) && <CodePanel hidden={!codeOpen} problemId={problem} onSubmitted={coded} onClose={() => setCodeOpen(false)} />}
+        {!codeOpen && <SelfView on={s.camera} level={r.level} />}
         {codeOpen && <div className="pip"><SelfView on={s.camera} level={r.level} /></div>}
       </div>
 

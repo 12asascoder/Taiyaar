@@ -49,6 +49,7 @@ The project folder is still named `HR AGENT` so paths, tests and studies keep wo
 ## Run the engine
 
 ```bash
+pip install -r requirements.txt           # Python 3.14
 python3 -m unittest discover -s tests -v   # 94 tests, about 30 s
 python3 run.py 8701 8702                   # reference host on http://127.0.0.1:8701, twin on 8702
 ```
